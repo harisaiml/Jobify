@@ -37,8 +37,8 @@ Implemented: route metadata/canonicals, robots and sitemap, generated share imag
 
 Still blocked or unverified:
 
-- The public contact inbox is set in ignored `.env.local`. `NEXT_PUBLIC_SITE_URL` is still local; set the public HTTPS origin in deployment settings. No analytics domain is configured, so action counts remain disabled until one is provided.
+- Preview environment now has its public HTTPS origin and the configured public contact inbox. The production domain is not yet chosen. No analytics domain is configured, so action counts remain disabled until one is provided.
 - The owner confirmed Pakistan as their country. Their public operator/business name and the remaining jurisdiction-specific disclosures are still unknown; do not invent them.
 - All seven e2e cases passed using installed Chrome, including metadata, the custom 404 page, static assets, viewport checks at 375/768/1024/1440, and the mocked resume-to-match flow. The standard Playwright Chromium executable is absent, but installed Chrome was used. On Windows, the runner did not exit during server cleanup after reporting all seven passing cases, so it was interrupted; CI should confirm clean runner completion.
-- Lint, typecheck, unit tests (4), and production build pass. The build reports the expected missing production site URL and analytics domain.
-- Lighthouse scores and the share debugger still require a public staging URL.
+- Lint, typecheck, unit tests (4), and production build pass. The local build warns about its localhost site URL; the Vercel preview has the correct public origin. Analytics remains disabled until configured.
+- The preview serves the home, privacy, terms, robots, sitemap, manifest, and share image with the expected status codes and canonical URLs. Vercel Authentication protects it, so Lighthouse and public social-share debugger checks remain unverified.
