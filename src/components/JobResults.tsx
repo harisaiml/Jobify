@@ -1,0 +1,372 @@
+"use client";
+
+import { useState } from "react";
+import { z } from "zod";
+import { trackEvent } from "@/lib/analytics";
+
+const matchResponseSchema = z.object({
+  jobs: z.array(
+    z.object({
+      job: z.object({
+        id: z.string().uuid(),
+        source: z.enum(["remotive", "arbeitnow"]),
+        title: z.string(),
+        company: z.string(),
+        location: z.string(),
+        isRemote: z.boolean(),
+        salary: z.string().nullable(),
+        applyUrl: z.string().url(),
+        sourceUrl: z.string().url(),
+        postedAt: z.string().nullable(),
+      }),
+      score: z.number().int().min(0).max(100),
+      matched: z.array(z.string()),
+      missing: z.array(z.string()),
+    }),
+  ),
+  total: z.number().int().nonnegative(),
+  topMissingSkills: z.array(
+    z.object({ name: z.string(), count: z.number().int().positive() }),
+  ),
+  nextCursor: z.string().nullable(),
+});
+
+type MatchResponse = z.infer<typeof matchResponseSchema>;
+
+type Props = { skills: string[] };
+
+export default function JobResults({ skills }: Props) {
+  const [remoteOnly, setRemoteOnly] = useState(true);
+  const [minScore, setMinScore] = useState(0);
+  const [results, setResults] = useState<MatchResponse | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  async function findJobs(cursor?: string) {
+    setLoading(true);
+    setError("");
+    try {
+      const response = await fetch("/api/match", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          skills,
+          remoteOnly,
+          minScore,
+          limit: 20,
+          ...(cursor ? { cursor } : {}),
+        }),
+      });
+      const payload: unknown = await response.json();
+      if (!response.ok) {
+        const message =
+          typeof payload === "object" &&
+          payload !== null &&
+          "error" in payload &&
+          typeof payload.error === "string"
+            ? payload.error
+            : "We couldn’t find matching jobs. Try again.";
+        throw new Error(message);
+      }
+      const parsed = matchResponseSchema.safeParse(payload);
+      if (!parsed.success)
+        throw new Error(
+          "The job list came back in an unexpected format. Try again.",
+        );
+      setResults((current) =>
+        cursor && current
+          ? { ...parsed.data, jobs: [...current.jobs, ...parsed.data.jobs] }
+          : parsed.data,
+      );
+      if (!cursor) trackEvent("results_viewed");
+    } catch (caught) {
+      setError(
+        caught instanceof Error
+          ? caught.message
+          : "We couldn’t find matching jobs. Try again.",
+      );
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <section
+      className="results-section"
+      id="job-results"
+      aria-labelledby="results-title"
+      aria-busy={loading}
+    >
+      <div className="results-heading">
+        <div>
+          <p className="results-kicker">YOUR NEXT MOVE</p>
+          <h2 id="results-title">Jobs that fit your skills.</h2>
+          <p className="results-intro">
+            Compare your strengths with each role and spot the skills to build
+            next.
+          </p>
+        </div>
+        <div className="results-count" aria-live="polite">
+          <strong>{results?.total ?? "—"}</strong>
+          <span>{results ? "MATCHING ROLES" : "READY TO SEARCH"}</span>
+        </div>
+      </div>
+
+      <div className="results-layout">
+        <aside className="results-rail" aria-label="Job search settings">
+          <div className="rail-section">
+            <h3>Your search</h3>
+            <p>
+              {skills.length} reviewed{" "}
+              {skills.length === 1 ? "skill" : "skills"}
+            </p>
+            <ul className="search-skill-list">
+              {skills.map((skill) => (
+                <li key={skill}>{skill}</li>
+              ))}
+            </ul>
+          </div>
+          <div className="rail-section filter-section">
+            <h3>Refine results</h3>
+            <label className="toggle-row">
+              <input
+                type="checkbox"
+                checked={remoteOnly}
+                onChange={(event) => setRemoteOnly(event.target.checked)}
+              />
+              <span className="toggle-mark" aria-hidden="true" />
+              <span>Remote roles only</span>
+            </label>
+            <label className="field-label score-filter" htmlFor="minimum-score">
+              Minimum match
+              <span className="range-value">{minScore}%</span>
+              <input
+                id="minimum-score"
+                type="range"
+                min="0"
+                max="90"
+                step="10"
+                value={minScore}
+                onChange={(event) => setMinScore(Number(event.target.value))}
+              />
+            </label>
+          </div>
+          <button
+            className="hard-button button-lime search-button"
+            type="button"
+            onClick={() => void findJobs()}
+            disabled={loading || skills.length === 0}
+          >
+            {loading
+              ? results
+                ? "UPDATING…"
+                : "FINDING ROLES…"
+              : results
+                ? "UPDATE RESULTS ↑"
+                : "SEARCH JOBS ↑"}
+          </button>
+          <p className="score-note">
+            Required skills carry more weight than preferred skills.
+          </p>
+        </aside>
+
+        <div className="results-main">
+          {error && (
+            <p className="results-error" role="alert">
+              {error}
+            </p>
+          )}
+          {loading && !results && (
+            <div
+              className="result-skeleton-list"
+              role="status"
+              aria-label="Finding matching roles"
+            >
+              <span className="sr-only">Finding matching roles.</span>
+              {[0, 1, 2].map((item) => (
+                <div className="result-skeleton" key={item}>
+                  <span />
+                  <span />
+                  <span />
+                </div>
+              ))}
+            </div>
+          )}
+          {!results && !loading && (
+            <div className="results-empty" role="status">
+              <span className="empty-mark" aria-hidden="true">
+                ↗
+              </span>
+              <h3>Your next role starts here.</h3>
+              <p>
+                Search to see a ranked list of jobs, the skills you already
+                match, and the ones you could learn next.
+              </p>
+            </div>
+          )}
+          {results && (
+            <div className="results-columns">
+              <div className="results-list-column">
+                <div className="results-summary">
+                  <span>
+                    {results.total === 0
+                      ? "No roles meet these filters yet."
+                      : `Showing ${results.jobs.length} of ${results.total} matching roles`}
+                  </span>
+                  {results.total > 0 && (
+                    <span>{remoteOnly ? "REMOTE ONLY" : "ALL LISTINGS"}</span>
+                  )}
+                </div>
+                {results.total === 0 ? (
+                  <div className="results-empty compact-empty" role="status">
+                    <span className="empty-mark" aria-hidden="true">
+                      ⌕
+                    </span>
+                    <h3>Widen your search.</h3>
+                    <p>
+                      Lower the minimum match score or switch off “Remote roles
+                      only” to see more. More roles will appear as listings are
+                      prepared.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="job-list">
+                    {results.jobs.map((result, index) => (
+                      <article
+                        className={
+                          index === 0 ? "job-card featured-job" : "job-card"
+                        }
+                        key={result.job.id}
+                      >
+                        <div className="job-card-top">
+                          <div>
+                            <p className="job-company">{result.job.company}</p>
+                            <h3>{result.job.title}</h3>
+                            <p className="job-location">
+                              {result.job.location}
+                              {result.job.salary
+                                ? ` · ${result.job.salary}`
+                                : ""}
+                            </p>
+                          </div>
+                          <div
+                            className="match-stamp"
+                            aria-label={`${result.score}% match`}
+                          >
+                            <strong>
+                              {result.score}
+                              <span>%</span>
+                            </strong>
+                            <small>MATCH</small>
+                          </div>
+                        </div>
+                        <div className="job-skill-groups">
+                          <div className="job-skill-group">
+                            <h4>YOU MATCH</h4>
+                            {result.matched.length ? (
+                              <ul>
+                                {result.matched.map((skill) => (
+                                  <li className="matched-chip" key={skill}>
+                                    {skill}
+                                  </li>
+                                ))}
+                              </ul>
+                            ) : (
+                              <p className="skill-empty">
+                                No direct skill matches yet.
+                              </p>
+                            )}
+                          </div>
+                          <div className="job-skill-group missing-group">
+                            <h4>SKILLS TO BUILD</h4>
+                            {result.missing.length ? (
+                              <ul>
+                                {result.missing.map((skill) => (
+                                  <li className="missing-chip" key={skill}>
+                                    {skill}
+                                  </li>
+                                ))}
+                              </ul>
+                            ) : (
+                              <p className="skill-empty">
+                                You cover every listed skill.
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                        <div className="job-card-actions">
+                          <a
+                            className="job-source-link"
+                            href={result.job.sourceUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                            Listing via {sourceLabel(result.job.source)}
+                          </a>
+                          <a
+                            className="hard-button button-white apply-button"
+                            href={result.job.applyUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            onClick={() => trackEvent("apply_clicked")}
+                          >
+                            VIEW ROLE ↗
+                          </a>
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                )}
+                {results.nextCursor && (
+                  <button
+                    className="hard-button button-purple more-button"
+                    type="button"
+                    onClick={() =>
+                      void findJobs(results.nextCursor ?? undefined)
+                    }
+                    disabled={loading}
+                  >
+                    {loading ? "LOADING MORE…" : "LOAD MORE JOBS ↑"}
+                  </button>
+                )}
+              </div>
+              {results.topMissingSkills.length > 0 && (
+                <aside className="learn-panel" aria-labelledby="learn-title">
+                  <div className="learn-heading">
+                    <span className="learn-star" aria-hidden="true">
+                      ✳
+                    </span>
+                    <div>
+                      <p>YOUR SKILLS TO LEARN NEXT</p>
+                      <h3 id="learn-title">Build toward more roles.</h3>
+                    </div>
+                  </div>
+                  <ul>
+                    {results.topMissingSkills
+                      .slice(0, 6)
+                      .map((skill, index) => (
+                        <li key={skill.name}>
+                          <span className="learn-rank">
+                            {String(index + 1).padStart(2, "0")}
+                          </span>
+                          <strong>{skill.name}</strong>
+                          <span>
+                            {skill.count} {skill.count === 1 ? "role" : "roles"}
+                          </span>
+                        </li>
+                      ))}
+                  </ul>
+                  <p>Skills that appear most often in the roles above.</p>
+                </aside>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function sourceLabel(source: "remotive" | "arbeitnow"): string {
+  return source === "remotive" ? "Remotive" : "Arbeitnow";
+}

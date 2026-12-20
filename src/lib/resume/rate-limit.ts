@@ -1,0 +1,83 @@
+import { sql } from "drizzle-orm";
+import { db } from "@/lib/db/client";
+import { rateLimitWindows } from "@/lib/db/schema";
+import { env } from "@/lib/env";
+import { hasValidEncryptionKey } from "@/lib/resume/encryption";
+import {
+  decideRateLimit,
+  RATE_LIMIT_MAX_REQUESTS,
+  RATE_LIMIT_WINDOW_MS,
+  rateLimitBucketKey,
+  type RateLimitDecision,
+} from "@/lib/resume/rate-limit-core";
+
+export type RateLimitResult = RateLimitDecision & { available: boolean };
+
+async function takeLimitedRequest(
+  scope: string,
+  clientKey: string,
+  nowMs = Date.now(),
+): Promise<RateLimitResult> {
+  const secret = env.ENCRYPTION_KEY;
+  if (!env.DATABASE_URL || !secret || !hasValidEncryptionKey()) {
+    return { available: false, allowed: false, retryAfterSeconds: 0 };
+  }
+
+  const now = new Date(nowMs);
+  const expiredBefore = new Date(nowMs - RATE_LIMIT_WINDOW_MS);
+  const key = rateLimitBucketKey(scope, clientKey, secret);
+
+  try {
+    const [bucket] = await db
+      .insert(rateLimitWindows)
+      .values({ key, windowStartedAt: now, requestCount: 1 })
+      .onConflictDoUpdate({
+        target: rateLimitWindows.key,
+        set: {
+          windowStartedAt: sql`case when ${rateLimitWindows.windowStartedAt} <= ${expiredBefore} then ${now} else ${rateLimitWindows.windowStartedAt} end`,
+          requestCount: sql`case when ${rateLimitWindows.windowStartedAt} <= ${expiredBefore} then 1 else least(${rateLimitWindows.requestCount} + 1, ${RATE_LIMIT_MAX_REQUESTS + 1}) end`,
+        },
+      })
+      .returning({
+        requestCount: rateLimitWindows.requestCount,
+        windowStartedAt: rateLimitWindows.windowStartedAt,
+      });
+
+    if (!bucket)
+      return { available: false, allowed: false, retryAfterSeconds: 0 };
+    return {
+      available: true,
+      ...decideRateLimit(bucket.requestCount, bucket.windowStartedAt, now),
+    };
+  } catch {
+    return { available: false, allowed: false, retryAfterSeconds: 0 };
+  }
+}
+
+export function takeResumeUploadRequest(
+  clientKey: string,
+  nowMs?: number,
+): Promise<RateLimitResult> {
+  return takeLimitedRequest("resume-upload", clientKey, nowMs);
+}
+
+export function takeResumeUpdateRequest(
+  clientKey: string,
+  nowMs?: number,
+): Promise<RateLimitResult> {
+  return takeLimitedRequest("resume-update", clientKey, nowMs);
+}
+
+export function takeResumeDeleteRequest(
+  clientKey: string,
+  nowMs?: number,
+): Promise<RateLimitResult> {
+  return takeLimitedRequest("resume-delete", clientKey, nowMs);
+}
+
+export function takeMatchRequest(
+  clientKey: string,
+  nowMs?: number,
+): Promise<RateLimitResult> {
+  return takeLimitedRequest("match", clientKey, nowMs);
+}

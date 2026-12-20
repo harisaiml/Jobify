@@ -1,0 +1,509 @@
+"use client";
+
+import { useState } from "react";
+import type { FormEvent, KeyboardEvent } from "react";
+import { z } from "zod";
+import JobResults from "@/components/JobResults";
+import SiteFooter from "@/components/SiteFooter";
+import { trackEvent } from "@/lib/analytics";
+
+const resumeProfileSchema = z.object({
+  name: z.string(),
+  headline: z.string(),
+  skills: z.array(z.object({ name: z.string(), evidence: z.string() })),
+});
+const previewResponseSchema = z.object({ profile: resumeProfileSchema });
+const savedResumeResponseSchema = z.object({
+  resumeId: z.string().uuid(),
+  profile: resumeProfileSchema,
+});
+type ResumeProfile = z.infer<typeof resumeProfileSchema>;
+
+type InputMode = "file" | "text";
+
+export default function ResumeUploadFlow() {
+  const [mode, setMode] = useState<InputMode>("file");
+  const [file, setFile] = useState<File | null>(null);
+  const [resumeText, setResumeText] = useState("");
+  const [profile, setProfile] = useState<ResumeProfile | null>(null);
+  const [resumeId, setResumeId] = useState<string | null>(null);
+  const [newSkill, setNewSkill] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(true);
+  const [showMatches, setShowMatches] = useState(false);
+  const [deleted, setDeleted] = useState(false);
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError("");
+
+    if (mode === "file" && !file) {
+      setError("Choose a PDF or DOCX file first.");
+      return;
+    }
+    if (file && file.size > 5 * 1024 * 1024) {
+      setError("Choose a file smaller than 5 MB.");
+      return;
+    }
+    if (mode === "text" && !resumeText.trim()) {
+      setError("Paste your resume text first.");
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const response =
+        mode === "file" && file
+          ? await fetch("/api/resume", {
+              method: "POST",
+              body: createFormData(file),
+            })
+          : await fetch("/api/resume", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ text: resumeText }),
+            });
+      const result: unknown = await response.json();
+      if (!response.ok) {
+        const message =
+          typeof result === "object" &&
+          result !== null &&
+          "error" in result &&
+          typeof result.error === "string"
+            ? result.error
+            : "We couldn’t process this resume. Try again.";
+        throw new Error(message);
+      }
+
+      const parsedResult = savedResumeResponseSchema.safeParse(result);
+      if (!parsedResult.success)
+        throw new Error("We couldn’t process this resume. Try again.");
+      setProfile(parsedResult.data.profile);
+      setResumeId(parsedResult.data.resumeId);
+      setSaved(true);
+      setShowMatches(false);
+      setDeleted(false);
+      trackEvent("resume_uploaded");
+    } catch (caught) {
+      setError(
+        caught instanceof Error
+          ? caught.message
+          : "We couldn’t process this resume. Try again.",
+      );
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  function addSkill(event: KeyboardEvent<HTMLInputElement>) {
+    if (event.key !== "Enter" || !profile || !newSkill.trim()) return;
+    event.preventDefault();
+    const skill = newSkill.trim();
+    if (
+      !profile.skills.some(
+        (item) => item.name.toLowerCase() === skill.toLowerCase(),
+      )
+    ) {
+      setProfile({
+        ...profile,
+        skills: [...profile.skills, { name: skill, evidence: "Added by you" }],
+      });
+      setSaved(false);
+      setShowMatches(false);
+    }
+    setNewSkill("");
+  }
+
+  function removeSkill(name: string) {
+    if (profile) {
+      setProfile({
+        ...profile,
+        skills: profile.skills.filter((skill) => skill.name !== name),
+      });
+      setSaved(false);
+      setShowMatches(false);
+    }
+  }
+
+  async function persistSkills(
+    skillsToSave: ResumeProfile,
+  ): Promise<ResumeProfile> {
+    if (!resumeId)
+      throw new Error("Upload your resume again before saving changes.");
+    const response = await fetch(`/api/resume/${resumeId}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ skills: skillsToSave.skills }),
+    });
+    const result: unknown = await response.json();
+    if (!response.ok) {
+      const message =
+        typeof result === "object" &&
+        result !== null &&
+        "error" in result &&
+        typeof result.error === "string"
+          ? result.error
+          : "We couldn’t save your skills. Try again.";
+      throw new Error(message);
+    }
+    const parsedResult = previewResponseSchema.safeParse(result);
+    if (!parsedResult.success)
+      throw new Error(
+        "The saved skill list came back in an unexpected format.",
+      );
+    setProfile(parsedResult.data.profile);
+    setSaved(true);
+    return parsedResult.data.profile;
+  }
+
+  async function saveSkills() {
+    if (!profile || !resumeId) return;
+    setSaving(true);
+    setError("");
+    try {
+      await persistSkills(profile);
+      trackEvent("skills_confirmed");
+    } catch (caught) {
+      setError(
+        caught instanceof Error
+          ? caught.message
+          : "We couldn’t save your skills. Try again.",
+      );
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function findMatchingJobs() {
+    if (!profile || profile.skills.length === 0) return;
+    setSaving(true);
+    setError("");
+    try {
+      const readyProfile = saved ? profile : await persistSkills(profile);
+      setProfile(readyProfile);
+      setShowMatches(true);
+      trackEvent("skills_confirmed");
+    } catch (caught) {
+      setError(
+        caught instanceof Error
+          ? caught.message
+          : "We couldn’t save your skills. Try again.",
+      );
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function deleteResume() {
+    if (!resumeId) {
+      setProfile(null);
+      return;
+    }
+    setSaving(true);
+    setError("");
+    try {
+      const response = await fetch(`/api/resume/${resumeId}`, {
+        method: "DELETE",
+      });
+      const result: unknown = await response.json();
+      if (!response.ok) {
+        const message =
+          typeof result === "object" &&
+          result !== null &&
+          "error" in result &&
+          typeof result.error === "string"
+            ? result.error
+            : "We couldn’t delete this resume. Try again.";
+        throw new Error(message);
+      }
+      setProfile(null);
+      setResumeId(null);
+      setShowMatches(false);
+      setNewSkill("");
+      setFile(null);
+      setResumeText("");
+      setSaved(true);
+      setDeleted(true);
+      trackEvent("resume_deleted");
+    } catch (caught) {
+      setError(
+        caught instanceof Error
+          ? caught.message
+          : "We couldn’t delete this resume. Try again.",
+      );
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <main className="shell">
+      <header className="topbar">
+        <a className="brand" href="#home" aria-label="Jobify home">
+          &lt;/&gt; JOBIFY
+        </a>
+        <span className="status">REMOTE ROLE MATCHING</span>
+      </header>
+
+      <section className="resume-hero" id="home" aria-labelledby="hero-title">
+        <div className="resume-copy">
+          <p className="tag">A BETTER FIRST STEP</p>
+          <h1 id="hero-title">Find work that fits your skills.</h1>
+          <p className="intro">
+            Share a resume and Jobify will pick out your technical skills.
+            Review your list, then compare it with remote roles.
+          </p>
+          <p className="privacy-note">
+            <strong>Privacy first.</strong> We remove your email, phone number,
+            and street address before skill extraction. Your original resume is
+            encrypted when saved.
+          </p>
+        </div>
+
+        <section
+          className="upload-panel"
+          id="resume-upload"
+          aria-label="Resume upload and skill review"
+        >
+          {profile ? (
+            <div className="skill-review">
+              <div className="panel-heading">
+                <span>YOUR SKILL LIST</span>
+                <span>02 / 03</span>
+              </div>
+              <h2>{profile.name || "Your profile"}</h2>
+              {profile.headline && (
+                <p className="profile-headline">{profile.headline}</p>
+              )}
+              {profile.skills.length > 0 ? (
+                <ul className="skill-list">
+                  {profile.skills.map((skill) => (
+                    <li className="review-skill" key={skill.name}>
+                      <span>{skill.name}</span>
+                      <button
+                        type="button"
+                        aria-label={`Remove ${skill.name}`}
+                        onClick={() => removeSkill(skill.name)}
+                      >
+                        ×
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="empty-skills">
+                  No technical skills were found. Add one below or try another
+                  resume.
+                </p>
+              )}
+              <label className="field-label" htmlFor="add-skill">
+                ADD A SKILL
+              </label>
+              <input
+                id="add-skill"
+                className="text-input"
+                value={newSkill}
+                onChange={(event) => setNewSkill(event.target.value)}
+                onKeyDown={addSkill}
+                placeholder="Type a skill and press Enter"
+              />
+              {error && (
+                <p className="form-error" role="alert">
+                  {error}
+                </p>
+              )}
+              <p className="draft-note" role="status">
+                {saved
+                  ? "Saved encrypted. Delete this resume any time."
+                  : "Your edits are ready to save."}
+              </p>
+              <button
+                className="hard-button button-lime submit-button"
+                type="button"
+                onClick={saveSkills}
+                disabled={saving || saved}
+              >
+                {saving
+                  ? "SAVING…"
+                  : saved
+                    ? "SKILLS SAVED ✓"
+                    : "SAVE SKILLS ↑"}
+              </button>
+              <button
+                className="hard-button button-purple submit-button"
+                type="button"
+                onClick={() => void findMatchingJobs()}
+                disabled={saving || profile.skills.length === 0}
+              >
+                {saving ? "SAVING YOUR SKILLS…" : "FIND MATCHING JOBS ↑"}
+              </button>
+              {profile.skills.length === 0 && (
+                <p className="search-hint">
+                  Add at least one skill before looking for roles.
+                </p>
+              )}
+              <button
+                className="hard-button button-white"
+                type="button"
+                onClick={deleteResume}
+                disabled={saving}
+              >
+                DELETE RESUME / START OVER
+              </button>
+            </div>
+          ) : (
+            <>
+              {deleted && (
+                <p className="delete-confirmation" role="status">
+                  Your resume and saved skills have been deleted.
+                </p>
+              )}
+              <div className="panel-heading">
+                <span>START WITH YOUR RESUME</span>
+                <span>01 / 03</span>
+              </div>
+              <div
+                className="mode-tabs"
+                role="group"
+                aria-label="Resume input type"
+              >
+                <button
+                  type="button"
+                  aria-pressed={mode === "file"}
+                  className={mode === "file" ? "mode-tab active" : "mode-tab"}
+                  onClick={() => {
+                    setMode("file");
+                    setError("");
+                  }}
+                >
+                  UPLOAD FILE
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={mode === "text"}
+                  className={mode === "text" ? "mode-tab active" : "mode-tab"}
+                  onClick={() => {
+                    setMode("text");
+                    setError("");
+                  }}
+                >
+                  PASTE TEXT
+                </button>
+              </div>
+              <form onSubmit={handleSubmit} aria-busy={loading}>
+                {mode === "file" ? (
+                  <label className="file-drop" htmlFor="resume-file">
+                    <span className="file-symbol" aria-hidden="true">
+                      ↑
+                    </span>
+                    <strong>{file ? file.name : "DROP PDF / DOCX HERE"}</strong>
+                    <span>
+                      {file
+                        ? "Choose a different file"
+                        : "or select a file · max 5 MB"}
+                    </span>
+                    <input
+                      id="resume-file"
+                      type="file"
+                      accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                      onChange={(event) =>
+                        setFile(event.target.files?.[0] ?? null)
+                      }
+                    />
+                  </label>
+                ) : (
+                  <label className="field-label" htmlFor="resume-text">
+                    PASTE YOUR RESUME
+                    <textarea
+                      id="resume-text"
+                      className="text-input text-area"
+                      maxLength={100_000}
+                      value={resumeText}
+                      onChange={(event) => setResumeText(event.target.value)}
+                      placeholder="Paste the text from your resume here."
+                    />
+                  </label>
+                )}
+                {error && (
+                  <p className="form-error" role="alert">
+                    {error}
+                  </p>
+                )}
+                <button
+                  className="hard-button button-lime submit-button"
+                  type="submit"
+                  disabled={loading}
+                >
+                  {loading ? "READING YOUR RESUME…" : "EXTRACT MY SKILLS ↑"}
+                </button>
+                {loading && (
+                  <div className="upload-skeleton" role="status">
+                    <span className="sr-only">
+                      Reading your resume and identifying skills.
+                    </span>
+                    <span />
+                    <span />
+                    <span />
+                  </div>
+                )}
+              </form>
+              <p className="draft-note">
+                Direct contact details are removed before skill extraction. Your
+                original resume is encrypted when saved.
+              </p>
+            </>
+          )}
+        </section>
+      </section>
+
+      {showMatches && profile && (
+        <JobResults
+          key={profile.skills.map((skill) => skill.name).join("|")}
+          skills={profile.skills.map((skill) => skill.name)}
+        />
+      )}
+
+      <SiteFooter />
+      {profile && showMatches ? (
+        <div className="sticky-mobile-cta-group">
+          <button
+            className="sticky-mobile-cta sticky-secondary"
+            type="button"
+            onClick={() => {
+              if (window.confirm("Delete your saved resume and start again?"))
+                void deleteResume();
+            }}
+          >
+            UPLOAD NEW RESUME
+          </button>
+          <a className="sticky-mobile-cta" href="#job-results">
+            VIEW SKILL GAPS ↑
+          </a>
+        </div>
+      ) : (
+        <a
+          className="sticky-mobile-cta"
+          href="#resume-upload"
+          onClick={
+            profile
+              ? (event) => {
+                  event.preventDefault();
+                  void findMatchingJobs();
+                }
+              : undefined
+          }
+        >
+          {profile ? "FIND MATCHING JOBS ↑" : "UPLOAD RESUME ↑"}
+        </a>
+      )}
+    </main>
+  );
+}
+
+function createFormData(file: File): FormData {
+  const body = new FormData();
+  body.set("file", file);
+  return body;
+}

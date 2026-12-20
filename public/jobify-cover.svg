@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" fill="none">
+  <rect width="1200" height="630" fill="#F4F1E8"/>
+  <path d="M0 518H1200V630H0z" fill="#C2F34A"/>
+  <rect x="42" y="38" width="1116" height="530" fill="#fff" stroke="#111" stroke-width="5"/>
+  <path d="M47 43H1153V154H47z" fill="#7848F4"/>
+  <text x="82" y="112" fill="#fff" font-family="Arial,sans-serif" font-size="45" font-weight="900" letter-spacing="-1">JOBIFY</text>
+  <text x="1110" y="105" text-anchor="end" fill="#fff" font-family="monospace" font-size="17" font-weight="700" letter-spacing="2">YOUR NEXT MOVE</text>
+  <text x="82" y="230" fill="#111" font-family="Arial,sans-serif" font-size="51" font-weight="900" letter-spacing="-2">Make your next move</text>
+  <text x="82" y="287" fill="#111" font-family="Arial,sans-serif" font-size="51" font-weight="900" letter-spacing="-2">make sense.</text>
+  <text x="84" y="328" fill="#333" font-family="monospace" font-size="17">Your experience has more in it than a job title.</text>
+  <text x="84" y="352" fill="#333" font-family="monospace" font-size="17">Find the skills that connect you to remote work.</text>
+  <rect x="82" y="401" width="456" height="116" fill="#111"/>
+  <rect x="76" y="395" width="456" height="116" fill="#FF75A4" stroke="#111" stroke-width="4"/>
+  <text x="101" y="428" fill="#111" font-family="monospace" font-size="14" font-weight="700" letter-spacing="1">YOUR SKILLS</text>
+  <rect x="100" y="447" width="115" height="40" fill="#fff" stroke="#111" stroke-width="2"/>
+  <text x="157" y="473" text-anchor="middle" fill="#111" font-family="monospace" font-size="15" font-weight="700">PYTHON</text>
+  <rect x="227" y="447" width="96" height="40" fill="#fff" stroke="#111" stroke-width="2"/>
+  <text x="275" y="473" text-anchor="middle" fill="#111" font-family="monospace" font-size="15" font-weight="700">SQL</text>
+  <rect x="335" y="447" width="169" height="40" fill="#fff" stroke="#111" stroke-width="2"/>
+  <text x="419" y="473" text-anchor="middle" fill="#111" font-family="monospace" font-size="15" font-weight="700">PROBLEM SOLVING</text>
+  <rect x="653" y="188" width="451" height="322" fill="#111"/>
+  <rect x="646" y="181" width="451" height="322" fill="#C2F34A" stroke="#111" stroke-width="4"/>
+  <text x="678" y="220" fill="#111" font-family="monospace" font-size="14" font-weight="700" letter-spacing="1">A ROLE THAT ADDS UP</text>
+  <rect x="678" y="241" width="387" height="112" fill="#fff" stroke="#111" stroke-width="3"/>
+  <rect x="697" y="259" width="47" height="47" fill="#7848F4" stroke="#111" stroke-width="2"/>
+  <path d="M709 294v-18l12-8 12 8v18M716 294v-10h10v10" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>
+  <text x="760" y="278" fill="#111" font-family="Arial,sans-serif" font-size="18" font-weight="800">Data Analyst</text>
+  <text x="760" y="302" fill="#444" font-family="monospace" font-size="13">REMOTE · FULL TIME</text>
+  <rect x="977" y="257" width="70" height="34" fill="#C2F34A" stroke="#111" stroke-width="2"/>
+  <text x="1012" y="279" text-anchor="middle" fill="#111" font-family="monospace" font-size="13" font-weight="700">GOOD FIT</text>
+  <path d="M699 326H1044" stroke="#111" stroke-width="2"/>
+  <rect x="698" y="316" width="82" height="26" fill="#C2F34A" stroke="#111" stroke-width="1.5"/>
+  <text x="739" y="334" text-anchor="middle" fill="#111" font-family="monospace" font-size="11" font-weight="700">SQL ✓</text>
+  <rect x="790" y="316" width="110" height="26" fill="#C2F34A" stroke="#111" stroke-width="1.5"/>
+  <text x="845" y="334" text-anchor="middle" fill="#111" font-family="monospace" font-size="11" font-weight="700">PYTHON ✓</text>
+  <rect x="910" y="316" width="136" height="26" fill="#FF75A4" stroke="#111" stroke-width="1.5"/>
+  <text x="978" y="334" text-anchor="middle" fill="#111" font-family="monospace" font-size="11" font-weight="700">LOOKER · LEARN</text>
+  <text x="680" y="389" fill="#111" font-family="monospace" font-size="13" font-weight="700">YOU ALREADY HAVE</text>
+  <text x="680" y="414" fill="#111" font-family="Arial,sans-serif" font-size="18" font-weight="800">A strong starting point.</text>
+  <text x="680" y="457" fill="#111" font-family="monospace" font-size="13" font-weight="700">YOUR NEXT SKILL</text>
+  <text x="680" y="482" fill="#111" font-family="Arial,sans-serif" font-size="18" font-weight="800">One clear thing to learn.</text>
+  <path d="M1084 410l22 22-22 22" stroke="#7848F4" stroke-width="9" stroke-linecap="square"/>
+  <text x="82" y="548" fill="#111" font-family="monospace" font-size="14" font-weight="700" letter-spacing="1">A clearer path from what you know to what’s next.</text>
+  <circle cx="1096" cy="548" r="15" fill="#FF75A4" stroke="#111" stroke-width="3"/>
+</svg>
