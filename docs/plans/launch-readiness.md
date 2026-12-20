@@ -21,7 +21,7 @@ Complete the spec's SEO, supporting pages, privacy-safe analytics, accessible lo
 - The local machine does not have Playwright Chromium, and network policy blocked the browser download. Automated browser checks are configured for CI; a local visual pass can use the available app browser.
 - The privacy page is a truthful product-data summary, not a final jurisdiction-specific notice. Confirm the operator identity, country, lawful basis, recipient categories, transfer details, and data-rights contact flow before launch. The [ICO privacy notice guidance](https://ico.org.uk/for-organisations/advice-for-small-organisations/privacy-notices-and-cookies/how-to-write-a-privacy-notice-and-what-goes-in-it/) and [GDPR Article 13](https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng/) identify these as disclosure details.
 - Pakistan's official [MoITT legislation list](https://www.moitt.gov.pk/Legislations) currently labels the May 2023 Personal Data Protection Bill as a draft. Do not describe that proposal as enacted law; confirm applicable obligations for the actual operator and audience before launch.
-- The local Git metadata is currently read-only, so milestone commits may remain blocked by workspace permissions.
+- The initial milestone commit is pushed to `main`; any remaining M5.5 code or documentation changes need their own conventional commit.
 
 ## Done when
 
@@ -33,11 +33,12 @@ Complete the spec's SEO, supporting pages, privacy-safe analytics, accessible lo
 
 ## Current status
 
-Implemented: route metadata/canonicals, robots and sitemap, generated share image and icons, privacy/terms and error pages, contact handling, mobile CTA, loading/error/empty states, action-only analytics, and Playwright checks including a mocked resume-to-match flow.
+Implemented: route metadata/canonicals, robots and sitemap, generated share image and icons, privacy/terms and error pages, contact handling, mobile CTA, loading/error/empty states, action-only analytics, and passing e2e assertions including a mocked resume-to-match flow.
 
 Still blocked or unverified:
 
-- The public contact inbox has been set in ignored `.env.local`. `NEXT_PUBLIC_SITE_URL` is still local and no analytics domain is configured; set those in the deployment environment before launch.
-- The operator identity and country are still needed to finish the jurisdiction-specific privacy disclosures.
-- Playwright checks for page metadata, canonical links, the 404 response, robots, sitemap, manifest, icons, and share image passed without launching a browser. Full viewport and mocked-flow checks could not start because local Chromium is missing. Downloading it was blocked by DNS policy (`cdn.playwright.dev` was unavailable); CI installs it automatically.
-- Lighthouse scores and the share debugger require a reachable browser and a public staging URL.
+- The public contact inbox is set in ignored `.env.local`. `NEXT_PUBLIC_SITE_URL` is still local; set the public HTTPS origin in deployment settings. No analytics domain is configured, so action counts remain disabled until one is provided.
+- The owner confirmed Pakistan as their country. Their public operator/business name and the remaining jurisdiction-specific disclosures are still unknown; do not invent them.
+- All seven e2e cases passed using installed Chrome, including metadata, the custom 404 page, static assets, viewport checks at 375/768/1024/1440, and the mocked resume-to-match flow. The standard Playwright Chromium executable is absent, but installed Chrome was used. On Windows, the runner did not exit during server cleanup after reporting all seven passing cases, so it was interrupted; CI should confirm clean runner completion.
+- Lint, typecheck, unit tests (4), and production build pass. The build reports the expected missing production site URL and analytics domain.
+- Lighthouse scores and the share debugger still require a public staging URL.
