@@ -21,6 +21,7 @@ export default function PrivacyPage() {
       <p className="policy-kicker">YOUR DATA, CLEARLY EXPLAINED</p>
       <h1>Privacy</h1>
       <p className="policy-updated">Last updated: December 19, 2026</p>
+      <p>Jobify is operated by Harris.A, based in Pakistan.</p>
       <p>
         Jobify turns resume details into a skill list and, when you choose,
         compares that list with remote job listings. This page describes the

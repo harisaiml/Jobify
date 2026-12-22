@@ -39,7 +39,8 @@ Job searching can feel like guessing which parts of your experience count. Jobif
 2. Copy `.env.example` to `.env.local` and fill in the values for your local database, encryption key, scheduled task secret, and extraction service. Keep `.env.local` private.
 3. Install packages with `pnpm install`.
 4. Apply database migrations with `pnpm db:migrate`.
-5. Start Jobify with `pnpm dev` and open <http://localhost:3000>.
+5. Load synthetic matching jobs with `pnpm db:seed -- --apply` when you want to exercise the acceptance flow. The seed command requires the explicit `--apply` flag and upserts only its three demo listings.
+6. Start Jobify with `pnpm dev` and open <http://localhost:3000>.
 
 Useful commands:
 
@@ -48,6 +49,7 @@ pnpm dev         # start the local app
 pnpm lint        # check code style
 pnpm typecheck   # check TypeScript
 pnpm test        # run unit tests
+pnpm db:seed -- --apply # add synthetic acceptance-test jobs
 pnpm test:e2e    # run browser checks
 pnpm build       # create a production build
 ```

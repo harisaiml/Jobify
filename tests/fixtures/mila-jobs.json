@@ -1,0 +1,29 @@
+[
+  {
+    "title": "ML Engineer",
+    "requirements": [
+      { "name": "Python", "importance": "required" },
+      { "name": "PyTorch", "importance": "required" },
+      { "name": "SQL", "importance": "required" },
+      { "name": "RAG", "importance": "nice_to_have" },
+      { "name": "Kubernetes", "importance": "nice_to_have" }
+    ]
+  },
+  {
+    "title": "Data Analyst",
+    "requirements": [
+      { "name": "SQL", "importance": "required" },
+      { "name": "Python", "importance": "required" },
+      { "name": "Tableau", "importance": "required" },
+      { "name": "Excel", "importance": "nice_to_have" }
+    ]
+  },
+  {
+    "title": "Backend Engineer",
+    "requirements": [
+      { "name": "Python", "importance": "required" },
+      { "name": "PostgreSQL", "importance": "required" },
+      { "name": "Docker", "importance": "required" }
+    ]
+  }
+]

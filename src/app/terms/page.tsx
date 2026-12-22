@@ -22,6 +22,7 @@ export default function TermsPage() {
       <p className="policy-kicker">USING JOBIFY</p>
       <h1>Terms</h1>
       <p className="policy-updated">Last updated: December 19, 2026</p>
+      <p>Jobify is operated by Harris.A, based in Pakistan.</p>
 
       <h2>Use the service responsibly</h2>
       <p>

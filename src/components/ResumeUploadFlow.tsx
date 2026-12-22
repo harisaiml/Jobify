@@ -34,6 +34,24 @@ export default function ResumeUploadFlow() {
   const [saved, setSaved] = useState(true);
   const [showMatches, setShowMatches] = useState(false);
   const [deleted, setDeleted] = useState(false);
+  const [demoMode, setDemoMode] = useState(false);
+
+  function trySample() {
+    setProfile({
+      name: "Mila Novak",
+      headline: "Machine learning engineer",
+      skills: ["Python", "SQL", "PyTorch", "RAG"].map((name) => ({
+        name,
+        evidence: "Sample profile",
+      })),
+    });
+    setResumeId(null);
+    setSaved(true);
+    setDemoMode(true);
+    setShowMatches(true);
+    setDeleted(false);
+    setError("");
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -82,6 +100,7 @@ export default function ResumeUploadFlow() {
         throw new Error("We couldn’t process this resume. Try again.");
       setProfile(parsedResult.data.profile);
       setResumeId(parsedResult.data.resumeId);
+      setDemoMode(false);
       setSaved(true);
       setShowMatches(false);
       setDeleted(false);
@@ -449,6 +468,13 @@ export default function ResumeUploadFlow() {
                   </div>
                 )}
               </form>
+              <button
+                className="hard-button button-white submit-button"
+                type="button"
+                onClick={trySample}
+              >
+                TRY SAMPLE PROFILE ↓
+              </button>
               <p className="draft-note">
                 Direct contact details are removed before skill extraction. Your
                 original resume is encrypted when saved.
@@ -462,6 +488,7 @@ export default function ResumeUploadFlow() {
         <JobResults
           key={profile.skills.map((skill) => skill.name).join("|")}
           skills={profile.skills.map((skill) => skill.name)}
+          demo={demoMode}
         />
       )}
 

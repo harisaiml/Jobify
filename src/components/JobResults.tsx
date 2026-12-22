@@ -33,16 +33,82 @@ const matchResponseSchema = z.object({
 
 type MatchResponse = z.infer<typeof matchResponseSchema>;
 
-type Props = { skills: string[] };
+type Props = { skills: string[]; demo?: boolean };
 
-export default function JobResults({ skills }: Props) {
+const demoResults: MatchResponse = {
+  jobs: [
+    {
+      job: {
+        id: "00000000-0000-4000-8000-000000000001",
+        source: "remotive",
+        title: "ML Engineer",
+        company: "Northstar Labs · Demo",
+        location: "Remote",
+        isRemote: true,
+        salary: "$120,000–$160,000",
+        applyUrl: "https://example.com/jobs/ml-engineer",
+        sourceUrl: "https://example.com/jobs/ml-engineer",
+        postedAt: null,
+      },
+      score: 100,
+      matched: ["Python", "PyTorch", "SQL", "RAG"],
+      missing: ["Kubernetes"],
+    },
+    {
+      job: {
+        id: "00000000-0000-4000-8000-000000000002",
+        source: "arbeitnow",
+        title: "Data Analyst",
+        company: "Fieldnote · Demo",
+        location: "Remote",
+        isRemote: true,
+        salary: "$85,000–$110,000",
+        applyUrl: "https://example.com/jobs/data-analyst",
+        sourceUrl: "https://example.com/jobs/data-analyst",
+        postedAt: null,
+      },
+      score: 67,
+      matched: ["SQL", "Python"],
+      missing: ["Tableau", "Excel"],
+    },
+    {
+      job: {
+        id: "00000000-0000-4000-8000-000000000003",
+        source: "remotive",
+        title: "Backend Engineer",
+        company: "Signal Works · Demo",
+        location: "Remote",
+        isRemote: true,
+        salary: "$100,000–$140,000",
+        applyUrl: "https://example.com/jobs/backend-engineer",
+        sourceUrl: "https://example.com/jobs/backend-engineer",
+        postedAt: null,
+      },
+      score: 27,
+      matched: ["Python"],
+      missing: ["PostgreSQL", "Docker"],
+    },
+  ],
+  total: 3,
+  topMissingSkills: [
+    { name: "Kubernetes", count: 1 },
+    { name: "Tableau", count: 1 },
+    { name: "Docker", count: 1 },
+  ],
+  nextCursor: null,
+};
+
+export default function JobResults({ skills, demo = false }: Props) {
   const [remoteOnly, setRemoteOnly] = useState(true);
   const [minScore, setMinScore] = useState(0);
-  const [results, setResults] = useState<MatchResponse | null>(null);
+  const [results, setResults] = useState<MatchResponse | null>(
+    demo ? demoResults : null,
+  );
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
   async function findJobs(cursor?: string) {
+    if (demo) return;
     setLoading(true);
     setError("");
     try {
