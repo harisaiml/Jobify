@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { FormEvent, KeyboardEvent } from "react";
 import { z } from "zod";
 import JobResults from "@/components/JobResults";
+import ResumeTips from "@/components/ResumeTips";
 import SiteFooter from "@/components/SiteFooter";
 import { trackEvent } from "@/lib/analytics";
 
@@ -296,6 +297,7 @@ export default function ResumeUploadFlow() {
               {profile.headline && (
                 <p className="profile-headline">{profile.headline}</p>
               )}
+              <ResumeTips />
               {profile.skills.length > 0 ? (
                 <ul className="skill-list">
                   {profile.skills.map((skill) => (
