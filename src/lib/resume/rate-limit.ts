@@ -25,17 +25,23 @@ async function takeLimitedRequest(
 
   const now = new Date(nowMs);
   const expiredBefore = new Date(nowMs - RATE_LIMIT_WINDOW_MS);
+  const nowIso = now.toISOString();
+  const expiredBeforeIso = expiredBefore.toISOString();
   const key = rateLimitBucketKey(scope, clientKey, secret);
 
   try {
     const [bucket] = await db
       .insert(rateLimitWindows)
-      .values({ key, windowStartedAt: now, requestCount: 1 })
+      .values({
+        key,
+        windowStartedAt: sql`${nowIso}::timestamptz`,
+        requestCount: 1,
+      })
       .onConflictDoUpdate({
         target: rateLimitWindows.key,
         set: {
-          windowStartedAt: sql`case when ${rateLimitWindows.windowStartedAt} <= ${expiredBefore} then ${now} else ${rateLimitWindows.windowStartedAt} end`,
-          requestCount: sql`case when ${rateLimitWindows.windowStartedAt} <= ${expiredBefore} then 1 else least(${rateLimitWindows.requestCount} + 1, ${RATE_LIMIT_MAX_REQUESTS + 1}) end`,
+          windowStartedAt: sql`case when ${rateLimitWindows.windowStartedAt} <= ${expiredBeforeIso}::timestamptz then ${nowIso}::timestamptz else ${rateLimitWindows.windowStartedAt} end`,
+          requestCount: sql`case when ${rateLimitWindows.windowStartedAt} <= ${expiredBeforeIso}::timestamptz then 1 else least(${rateLimitWindows.requestCount} + 1, ${RATE_LIMIT_MAX_REQUESTS + 1}) end`,
         },
       })
       .returning({
