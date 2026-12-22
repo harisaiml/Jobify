@@ -10,7 +10,7 @@ Rank active jobs by overlap between a candidate's reviewed skills and each job's
 - Preferred overlap = matched preferred skills / max(total preferred skills, 1).
 - Score = rounded `100 × (0.8 × required overlap + 0.2 × preferred overlap)`.
 - List matched skills first from required, then preferred. List missing skills in that same order.
-- Exclude jobs with no extracted skills; default to remote listings and sort by score, then posting date.
+- Exclude jobs with no extracted skills; include all work modes by default and sort by score, then posting date.
 - Aggregate the most common missing skills across the top 20 ranked jobs.
 
 ## Current implementation

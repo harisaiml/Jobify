@@ -17,7 +17,7 @@ const matchRequestSchema = z
   .object({
     resumeId: z.string().uuid().optional(),
     skills: z.array(z.string().trim().min(1).max(120)).max(100).optional(),
-    remoteOnly: z.boolean().default(true),
+    remoteOnly: z.boolean().default(false),
     minScore: z.number().int().min(0).max(100).default(0),
     limit: z.number().int().min(1).max(100).default(20),
     cursor: z
@@ -36,6 +36,7 @@ type JobRow = {
   company: string;
   location: string;
   isRemote: boolean;
+  workplaceType: "remote" | "hybrid" | "onsite" | "unknown";
   salary: string | null;
   applyUrl: string;
   sourceUrl: string;
@@ -144,6 +145,7 @@ export async function POST(request: Request): Promise<Response> {
         company: jobs.company,
         location: jobs.location,
         isRemote: jobs.isRemote,
+        workplaceType: jobs.workplaceType,
         salary: jobs.salary,
         applyUrl: jobs.applyUrl,
         sourceUrl: jobs.sourceUrl,
@@ -168,6 +170,7 @@ export async function POST(request: Request): Promise<Response> {
           company: row.company,
           location: row.location,
           isRemote: row.isRemote,
+          workplaceType: row.workplaceType,
           salary: row.salary,
           applyUrl: row.applyUrl,
           sourceUrl: row.sourceUrl,
@@ -195,6 +198,7 @@ export async function POST(request: Request): Promise<Response> {
               company: job.company,
               location: job.location,
               isRemote: job.isRemote,
+              workplaceType: job.workplaceType,
               salary: job.salary,
               applyUrl: job.applyUrl,
               sourceUrl: job.sourceUrl,

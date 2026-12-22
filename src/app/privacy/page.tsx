@@ -24,8 +24,8 @@ export default function PrivacyPage() {
       <p>Jobify is operated by Harris.A, based in Pakistan.</p>
       <p>
         Jobify turns resume details into a skill list and, when you choose,
-        compares that list with remote job listings. This page describes the
-        information used for those steps.
+        compares that list with job listings across available work modes. This
+        page describes the information used for those steps.
       </p>
 
       <h2>What you share</h2>

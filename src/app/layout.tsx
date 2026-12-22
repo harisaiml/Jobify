@@ -18,25 +18,25 @@ const spaceMono = Space_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL(env.NEXT_PUBLIC_SITE_URL),
   title: {
-    default: "Jobify | Find remote work that fits",
+    default: "Jobify | Find work that fits",
     template: "%s | Jobify",
   },
   description:
-    "Turn the skills in your resume into a clear view of remote roles and skills to build next.",
+    "Turn the skills in your resume into a clear view of remote, hybrid, and on-site roles, plus skills to build next.",
   applicationName: "Jobify",
   openGraph: {
     type: "website",
     siteName: "Jobify",
-    title: "Jobify | Find remote work that fits",
+    title: "Jobify | Find work that fits",
     description:
-      "See remote roles that fit your skills and the skills you could build next.",
+      "See remote, hybrid, and on-site roles that fit your skills and the skills you could build next.",
     url: "/",
     images: [
       {
         url: "/opengraph-image",
         width: 1200,
         height: 630,
-        alt: "Jobify: find remote work that fits your skills",
+        alt: "Jobify: find work that fits your skills",
       },
     ],
   },

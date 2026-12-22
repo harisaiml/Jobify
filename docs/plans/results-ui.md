@@ -2,13 +2,13 @@
 
 ## Goal
 
-Let a person search remote jobs using their reviewed skills, compare matched and missing skills, and see the most common skills they could learn next.
+Let a person search jobs across work modes using their reviewed skills, compare matched and missing skills, and see the most common skills they could learn next.
 
 ## Approach
 
 - Keep results in the current page session so resume details and skill lists do not enter the URL.
 - Add a clear search action to the saved skill review step.
-- Call the existing match route with reviewed skill names, remote-only default, minimum score, and page cursor.
+- Call the existing match route with reviewed skill names, all work modes by default, optional remote-only filter, minimum score, and page cursor.
 - Add filter controls, ranked job cards, matched/missing skill chips, apply/source links, and a top-missing-skills panel.
 - Keep loading, empty, and error states in plain language. Preserve keyboard access, focus visibility, reduced motion, and the existing Jobify design tokens.
 
@@ -36,6 +36,6 @@ Desktop: reviewed skill rail and filters at left; ranked results in the main col
 
 ## Done when
 
-- A user can search with reviewed skills, adjust remote/minimum-score filters, load another page, and inspect matched/missing skills and apply links.
+- A user can search with reviewed skills, adjust remote/minimum-score filters, load another page, and inspect work mode, matched/missing skills, and apply links.
 - Empty, loading, request-failure, and no-skill states give a useful next step.
 - The UI works at mobile widths and follows the existing design constraints.

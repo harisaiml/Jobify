@@ -28,9 +28,14 @@ const EXTRACTION_CONCURRENCY = 3;
 function contentHash(job: NormalizedJob): string {
   return createHash("sha256")
     .update(
-      [job.title, job.company, job.description, job.tags.join("\n")].join(
-        "\n\n",
-      ),
+      [
+        job.title,
+        job.company,
+        job.location,
+        job.workplaceType,
+        job.description,
+        job.tags.join("\n"),
+      ].join("\n\n"),
       "utf8",
     )
     .digest("hex");
@@ -43,12 +48,7 @@ function uniqueValidJobs(
   const unique = new Map<string, NormalizedJob>();
   for (const item of input) {
     const parsed = normalizedJobSchema.safeParse(item);
-    if (
-      !parsed.success ||
-      parsed.data.source !== source ||
-      !parsed.data.isRemote
-    )
-      continue;
+    if (!parsed.success || parsed.data.source !== source) continue;
     unique.set(parsed.data.sourceId, parsed.data);
   }
   return [...unique.values()];
@@ -95,6 +95,7 @@ async function persistSourceJobs(
             company: job.company,
             location: job.location,
             isRemote: job.isRemote,
+            workplaceType: job.workplaceType,
             salary: job.salary,
             description: job.description,
             applyUrl: job.applyUrl,
@@ -114,6 +115,7 @@ async function persistSourceJobs(
             company: sql`excluded.company`,
             location: sql`excluded.location`,
             isRemote: sql`excluded.is_remote`,
+            workplaceType: sql`excluded.workplace_type`,
             salary: sql`excluded.salary`,
             description: sql`excluded.description`,
             applyUrl: sql`excluded.apply_url`,

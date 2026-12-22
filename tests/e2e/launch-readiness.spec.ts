@@ -170,6 +170,7 @@ test("sample resume review and matching work without external processing", async
               company: "Sample Labs",
               location: "Remote",
               isRemote: true,
+              workplaceType: "remote",
               salary: null,
               applyUrl: "https://jobs.example/apply",
               sourceUrl:
@@ -189,13 +190,11 @@ test("sample resume review and matching work without external processing", async
   );
 
   await page.goto("/");
-  await page
-    .locator("#resume-file")
-    .setInputFiles({
-      name: "mila-resume.pdf",
-      mimeType: "application/pdf",
-      buffer: Buffer.from("%PDF-sample"),
-    });
+  await page.locator("#resume-file").setInputFiles({
+    name: "mila-resume.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.from("%PDF-sample"),
+  });
   await page.getByRole("button", { name: /extract my skills/i }).click();
   await expect(page.getByRole("heading", { name: "Mila Novak" })).toBeVisible();
   await page.getByRole("button", { name: /find matching jobs/i }).click();

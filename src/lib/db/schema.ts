@@ -31,6 +31,12 @@ export const resumeSkillSource = pgEnum("resume_skill_source", [
   "user_added",
 ]);
 export const jobSource = pgEnum("job_source", ["remotive", "arbeitnow"]);
+export const workplaceType = pgEnum("workplace_type", [
+  "remote",
+  "hybrid",
+  "onsite",
+  "unknown",
+]);
 export const jobSkillImportance = pgEnum("job_skill_importance", [
   "required",
   "nice_to_have",
@@ -78,6 +84,7 @@ export const jobs = pgTable(
     company: varchar("company", { length: 240 }).notNull(),
     location: varchar("location", { length: 240 }).notNull(),
     isRemote: boolean("is_remote").default(false).notNull(),
+    workplaceType: workplaceType("workplace_type").default("unknown").notNull(),
     salary: varchar("salary", { length: 240 }),
     description: text("description").notNull(),
     applyUrl: text("apply_url").notNull(),

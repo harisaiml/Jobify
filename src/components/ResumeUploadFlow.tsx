@@ -264,7 +264,7 @@ export default function ResumeUploadFlow() {
         <a className="brand" href="#home" aria-label="Jobify home">
           &lt;/&gt; JOBIFY
         </a>
-        <span className="status">REMOTE ROLE MATCHING</span>
+        <span className="status">SKILL BASED JOB MATCHING</span>
       </header>
 
       <section className="resume-hero" id="home" aria-labelledby="hero-title">
@@ -273,7 +273,8 @@ export default function ResumeUploadFlow() {
           <h1 id="hero-title">Find work that fits your skills.</h1>
           <p className="intro">
             Share a resume and Jobify will pick out your technical skills.
-            Review your list, then compare it with remote roles.
+            Review your list, then compare it with remote, hybrid, and on-site
+            roles.
           </p>
           <p className="privacy-note">
             <strong>Privacy first.</strong> We remove your email, phone number,

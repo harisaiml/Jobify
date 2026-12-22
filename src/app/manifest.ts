@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Jobify",
     short_name: "Jobify",
-    description: "Find remote work that fits your skills.",
+    description: "Find remote, hybrid, and on-site work that fits your skills.",
     start_url: "/",
     display: "standalone",
     background_color: "#f5f3ee",

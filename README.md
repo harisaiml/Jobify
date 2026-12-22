@@ -1,7 +1,7 @@
 # Jobify
 
 <p align="center">
-  <img src="public/jobify-cover.svg" alt="Jobify turns the skills you already have into a clearer path to remote work" width="100%" />
+  <img src="public/jobify-cover.svg" alt="Jobify turns the skills you already have into a clearer path to work" width="100%" />
 </p>
 
 <p align="center"><strong>Make your next move make sense.</strong><br />See what you already bring to a role—and what you could learn next.</p>
@@ -14,13 +14,13 @@
 
 ---
 
-Job searching can feel like guessing which parts of your experience count. Jobify reads a resume, turns it into an editable list of skills, and helps connect that list to remote roles. Each match is designed to show the overlap and the skills you may want to build next.
+Job searching can feel like guessing which parts of your experience count. Jobify reads a resume, turns it into an editable list of skills, and helps connect that list to remote, hybrid, and on-site roles. Each match shows the overlap and the skills you may want to build next.
 
 ## What it does
 
 - Upload a PDF or DOCX resume, or paste resume text.
 - Review, add, or remove the skills Jobify finds.
-- Explore remote roles against the skills you chose.
+- Explore remote, hybrid, and on-site roles against the skills you chose; use the remote-only filter if that is what you want.
 - See matched and missing skills for each role, plus common skills to learn next.
 - Keep resume content encrypted while stored, remove contact details before automated analysis, and delete saved data on request.
 
@@ -64,13 +64,13 @@ The code is organized so the main flow is easy to follow:
 - `src/components/` contains the upload and results experience.
 - `src/lib/resume/` handles parsing, privacy filtering, extraction, encryption, and deletion.
 - `src/lib/skills/` normalizes skill names.
-- `src/lib/jobs/` validates and imports remote job listings.
+- `src/lib/jobs/` validates and imports job listings across available work modes.
 - `src/lib/match/` compares chosen skills with job requirements.
 - `tests/` contains unit and browser checks.
 
 ## Project status
 
-The project is being built in milestones. Resume upload, skill review, privacy controls, remote listing ingestion, and matching are implemented; launch and deployment configuration still need environment-specific setup. See [`docs/plans/`](docs/plans/) for the milestone notes and [`docs/DECISIONS.md`](docs/DECISIONS.md) for decisions made while building.
+The project is being built in milestones. Resume upload, skill review, privacy controls, multi-mode job ingestion, and matching are implemented; launch and deployment configuration still need environment-specific setup. See [`docs/plans/`](docs/plans/) for the milestone notes and [`docs/DECISIONS.md`](docs/DECISIONS.md) for decisions made while building.
 
 ## Privacy
 

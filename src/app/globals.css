@@ -640,6 +640,21 @@ h1 {
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
+
+.workplace-badge {
+  display: inline-block;
+  margin-top: 0.5rem;
+  border: 2px solid var(--ink);
+  background: var(--lime);
+  padding: 0.25rem 0.45rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.featured-job .workplace-badge {
+  color: var(--ink);
+}
 .featured-job .job-company {
   color: var(--lime);
 }

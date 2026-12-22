@@ -21,6 +21,7 @@ describe("job source normalization", () => {
       title: "ML Engineer",
       company: "Northstar",
       isRemote: true,
+      workplaceType: "remote",
       applyUrl: "https://jobs.example/123",
       sourceUrl: "https://jobs.example/123",
       description: "Build models",
@@ -44,11 +45,29 @@ describe("job source normalization", () => {
       source: "arbeitnow",
       sourceId: "data-analyst-1",
       isRemote: true,
+      workplaceType: "remote",
       description: "Use SQL & Python",
     });
     expect(normalizeArbeitnowJob({ ...base, remote: false })?.isRemote).toBe(
       false,
     );
+    expect(
+      normalizeArbeitnowJob({
+        ...base,
+        remote: false,
+        job_types: ["Hybrid"],
+      })?.workplaceType,
+    ).toBe("hybrid");
+    expect(
+      normalizeArbeitnowJob({ ...base, remote: false })?.workplaceType,
+    ).toBe("unknown");
+    expect(
+      normalizeArbeitnowJob({
+        ...base,
+        remote: false,
+        job_types: ["On-site"],
+      })?.workplaceType,
+    ).toBe("onsite");
   });
 
   it("skips malformed feed records and handles invalid publication dates", () => {
