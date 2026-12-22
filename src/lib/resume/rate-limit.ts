@@ -66,10 +66,16 @@ async function takeLimitedRequest(
           : /does not exist|undefined table|schema/i.test(message)
             ? "schema"
             : "unknown";
+    const safeDetail = message
+      .replace(/postgres(?:ql)?:\/\/[^\s"']+/gi, "[database connection]")
+      .replace(/password\s*[:=]\s*[^\s,;]+/gi, "password=[redacted]")
+      .replace(/(postgres\.[a-z0-9]+:)[^@\s]+@/gi, "$1[redacted]@")
+      .slice(0, 240);
     console.error("[resume] rate limit database check failed", {
       name: error instanceof Error ? error.name : "UnknownError",
       code,
       reason,
+      detail: safeDetail || undefined,
     });
     return { available: false, allowed: false, retryAfterSeconds: 0 };
   }
