@@ -6,12 +6,12 @@ Deploy the verified Jobify app with its database connection, daily protected ref
 
 ## Current starting point
 
-- The source is pushed to `harisaiml/Jobify` on `main`.
+- The source is pushed to `harisaiml/Jobify`; latest changes are on `codex/m6-preview-ready` and are not yet merged to `main`.
 - Vercel project `jobify` is linked to that repository under the Hobby team.
-- A protected preview is ready at `https://jobify-git-main-haris-builds18.vercel.app` from commit `d9e5e52`. Its canonical URLs and public contact address are configured for preview. The first deployment was classified as production and canceled; the subsequent deployment was verified as preview (`target: null`).
+- Production is on `main` at commit `6322f02`. The latest feature preview is ready at `jobify-q8smn9ruv-haris-builds18.vercel.app` from commit `f643fcd` (`target: null`); it has no stable branch alias and is SSO-protected.
 - Local lint, typecheck, unit tests, and production build pass. All seven browser assertions passed against installed Chrome; the Windows test runner hung during server cleanup.
 - M5.5 still needs the public operator name and remaining legal disclosures. The production domain is not chosen. Lighthouse and public social-share checks remain unverified because the preview is protected by Vercel Authentication.
-- The preview project currently has no database or processing secrets configured. Resume extraction, persistence, and the scheduled refresh are not configured in Vercel.
+- Vercel project variables listed are targeted at production only; no preview-targeted variables were listed. Secret values were not inspected. Resume extraction, persistence, and scheduled refresh therefore still need safe preview-environment validation.
 - The dedicated database and required migration files already exist. Verify the production connection and migration state before running a migration; do not replay existing schema changes.
 - `vercel.json` currently schedules one daily request through legacy Cron Jobs. Vercel now recommends Schedules for new work; static Schedules can call the existing route with `requestMethod: "GET"` and support 15-minute cadence on Hobby. Confirm current availability and test the six-hour ingestion cadence in preview before changing the schedule. See [Vercel's Cron-to-Schedules migration notes](https://vercel.com/changelog/vercel-cron-jobs-will-migrate-to-schedules).
 

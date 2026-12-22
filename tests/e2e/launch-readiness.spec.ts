@@ -37,7 +37,7 @@ test("unknown route returns a 404 document", async ({ request }) => {
 
 test("public pages have distinct titles and descriptions", async ({ page }) => {
   const pages = [
-    { path: "/", title: /Find Remote Work That Fits Your Skills/ },
+    { path: "/", title: /Find Work That Fits Your Skills/ },
     { path: "/privacy", title: /Privacy/ },
     { path: "/terms", title: /Terms/ },
   ];
