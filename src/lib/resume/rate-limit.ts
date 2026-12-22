@@ -50,13 +50,26 @@ async function takeLimitedRequest(
       ...decideRateLimit(bucket.requestCount, bucket.windowStartedAt, now),
     };
   } catch (error) {
+    const message = error instanceof Error ? error.message : "";
     const code =
       typeof error === "object" && error !== null && "code" in error
         ? String(error.code)
         : undefined;
+    const reason = /getaddrinfo|ENOTFOUND|ECONNREFUSED|ETIMEDOUT|timeout/i.test(
+      message,
+    )
+      ? "network"
+      : /password|authentication|SASL/i.test(message)
+        ? "authentication"
+        : /permission denied|not authorized/i.test(message)
+          ? "permission"
+          : /does not exist|undefined table|schema/i.test(message)
+            ? "schema"
+            : "unknown";
     console.error("[resume] rate limit database check failed", {
       name: error instanceof Error ? error.name : "UnknownError",
       code,
+      reason,
     });
     return { available: false, allowed: false, retryAfterSeconds: 0 };
   }
