@@ -14,6 +14,7 @@ const matchResponseSchema = z.object({
         company: z.string(),
         location: z.string(),
         isRemote: z.boolean(),
+        workplaceType: z.enum(["remote", "hybrid", "onsite", "unknown"]),
         salary: z.string().nullable(),
         applyUrl: z.string().url(),
         sourceUrl: z.string().url(),
@@ -45,6 +46,7 @@ const demoResults: MatchResponse = {
         company: "Northstar Labs · Demo",
         location: "Remote",
         isRemote: true,
+        workplaceType: "remote",
         salary: "$120,000–$160,000",
         applyUrl: "https://example.com/jobs/ml-engineer",
         sourceUrl: "https://example.com/jobs/ml-engineer",
@@ -62,6 +64,7 @@ const demoResults: MatchResponse = {
         company: "Fieldnote · Demo",
         location: "Remote",
         isRemote: true,
+        workplaceType: "remote",
         salary: "$85,000–$110,000",
         applyUrl: "https://example.com/jobs/data-analyst",
         sourceUrl: "https://example.com/jobs/data-analyst",
@@ -79,6 +82,7 @@ const demoResults: MatchResponse = {
         company: "Signal Works · Demo",
         location: "Remote",
         isRemote: true,
+        workplaceType: "remote",
         salary: "$100,000–$140,000",
         applyUrl: "https://example.com/jobs/backend-engineer",
         sourceUrl: "https://example.com/jobs/backend-engineer",
@@ -99,7 +103,7 @@ const demoResults: MatchResponse = {
 };
 
 export default function JobResults({ skills, demo = false }: Props) {
-  const [remoteOnly, setRemoteOnly] = useState(true);
+  const [remoteOnly, setRemoteOnly] = useState(false);
   const [minScore, setMinScore] = useState(0);
   const [results, setResults] = useState<MatchResponse | null>(
     demo ? demoResults : null,
@@ -280,7 +284,7 @@ export default function JobResults({ skills, demo = false }: Props) {
                       : `Showing ${results.jobs.length} of ${results.total} matching roles`}
                   </span>
                   {results.total > 0 && (
-                    <span>{remoteOnly ? "REMOTE ONLY" : "ALL LISTINGS"}</span>
+                    <span>{remoteOnly ? "REMOTE ONLY" : "ALL WORK MODES"}</span>
                   )}
                 </div>
                 {results.total === 0 ? (
@@ -290,9 +294,8 @@ export default function JobResults({ skills, demo = false }: Props) {
                     </span>
                     <h3>Widen your search.</h3>
                     <p>
-                      Lower the minimum match score or switch off “Remote roles
-                      only” to see more. More roles will appear as listings are
-                      prepared.
+                      Lower the minimum match score or check whether more
+                      listings are still being prepared.
                     </p>
                   </div>
                 ) : (
@@ -313,6 +316,9 @@ export default function JobResults({ skills, demo = false }: Props) {
                               {result.job.salary
                                 ? ` · ${result.job.salary}`
                                 : ""}
+                            </p>
+                            <p className="workplace-badge">
+                              {workplaceLabel(result.job.workplaceType)}
                             </p>
                           </div>
                           <div
@@ -435,4 +441,17 @@ export default function JobResults({ skills, demo = false }: Props) {
 
 function sourceLabel(source: "remotive" | "arbeitnow"): string {
   return source === "remotive" ? "Remotive" : "Arbeitnow";
+}
+
+function workplaceLabel(type: "remote" | "hybrid" | "onsite" | "unknown") {
+  switch (type) {
+    case "remote":
+      return "Remote";
+    case "hybrid":
+      return "Hybrid";
+    case "onsite":
+      return "On-site";
+    default:
+      return "Work mode not specified";
+  }
 }

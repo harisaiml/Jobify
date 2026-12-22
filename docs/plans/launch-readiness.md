@@ -33,12 +33,13 @@ Complete the spec's SEO, supporting pages, privacy-safe analytics, accessible lo
 
 ## Current status
 
-Implemented: route metadata/canonicals, robots and sitemap, generated share image and icons, privacy/terms and error pages, contact handling, mobile CTA, loading/error/empty states, action-only analytics, and passing e2e assertions including a mocked resume-to-match flow.
+Implemented: route metadata/canonicals, robots and sitemap, generated share image and icons, privacy/terms and error pages, contact handling, mobile CTA, loading/error/empty states, action-only analytics, and seven passing browser assertions including a mocked resume-to-match flow.
 
 Still blocked or unverified:
 
-- Preview environment now has its public HTTPS origin and the configured public contact inbox. The production domain is not yet chosen. No analytics domain is configured, so action counts remain disabled until one is provided.
+- Vercel production aliases are `jobify-haris-builds18.vercel.app` and `jobify-ruby-eight.vercel.app`; production `NEXT_PUBLIC_SITE_URL` points at the former and the contact inbox is configured. A ready feature-branch preview loaded branch-specific canonical-origin and contact values successfully. No analytics domain is configured, so action counts remain disabled until one is provided.
 - The owner identified the public operator as Harris.A, based in Pakistan; this identity is now stated on the privacy and terms pages. The remaining jurisdiction-specific disclosures still need review; do not invent them.
-- All seven e2e cases passed using installed Chrome, including metadata, the custom 404 page, static assets, viewport checks at 375/768/1024/1440, and the mocked resume-to-match flow. The standard Playwright Chromium executable is absent, but installed Chrome was used. On Windows, the runner did not exit during server cleanup after reporting all seven passing cases, so it was interrupted; CI should confirm clean runner completion.
-- Lint, typecheck, unit tests (4), and production build pass. The local build warns about its localhost site URL; the Vercel preview has the correct public origin. Analytics remains disabled until configured.
-- The preview serves the home, privacy, terms, robots, sitemap, manifest, and share image with the expected status codes and canonical URLs. Vercel Authentication protects it, so Lighthouse and public social-share debugger checks remain unverified.
+- All seven e2e assertions passed using installed Chrome, including metadata, custom 404, static assets, viewport checks at 375/768/1024/1440, and mocked resume-to-match. The stock Playwright Chromium executable is absent. On Windows, the runner did not exit during server cleanup after reporting the passing cases, so it was interrupted; CI should confirm clean runner completion.
+- Lint, typecheck, unit tests (8), and production build pass. The local build warns about its localhost site URL; the production Vercel environment has the public HTTPS origin. Analytics remains disabled until configured.
+- The preview serves the home, privacy, terms, robots, sitemap, manifest, and share image with the expected status codes and canonical URLs. Vercel SSO protects preview deployments, so Lighthouse and public social-share debugger checks remain unverified.
+- Production-targeted environment variable names are present in Vercel. Secret values were not retrieved or checked; preview does not yet have database, extraction, encryption, or cron secrets. The preview build only warns about the optional analytics domain.

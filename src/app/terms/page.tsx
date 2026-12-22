@@ -4,13 +4,11 @@ import { getPublicContactEmail } from "@/lib/public-contact";
 
 export const metadata: Metadata = {
   title: "Terms",
-  description:
-    "Terms for using Jobify’s resume skill review and remote job search.",
+  description: "Terms for using Jobify’s resume skill review and job search.",
   alternates: { canonical: "/terms" },
   openGraph: {
     title: "Terms | Jobify",
-    description:
-      "Terms for using Jobify’s resume skill review and remote job search.",
+    description: "Terms for using Jobify’s resume skill review and job search.",
     url: "/terms",
   },
 };

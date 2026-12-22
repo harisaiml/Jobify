@@ -15,28 +15,28 @@
 
 ### 1.1 Product summary
 
-Jobify is a **Smart Job Search Engine**. User uploads a resume → Jobify extracts their skills → finds remote jobs requiring those skills → shows, per job, which skills they match and which they are **missing**.
+Jobify is a **Smart Job Search Engine**. User uploads a resume → Jobify extracts their skills → finds remote, hybrid, and on-site jobs requiring those skills → shows, per job, which skills they match and which they are **missing**.
 
 ### 1.2 Core user story (the 3 bullets from the reference)
 
 1. It reads your resume and picks out your skills.
-2. It searches for remote jobs that ask for those same skills.
+2. It searches for remote, hybrid, and on-site jobs that ask for those same skills.
 3. It shows you which skills you are missing for each job.
 
 ### 1.3 Functional requirements (MVP) [CONSTRAINT]
 
-| ID   | Requirement                                                              |
-| ---- | ------------------------------------------------------------------------ |
-| FR1  | Upload resume (PDF, DOCX; max 5 MB) or paste text                        |
-| FR2  | Extract name, headline/title, and skills from the resume                 |
-| FR3  | Let user edit/add/remove extracted skills before searching               |
-| FR4  | Fetch + store remote jobs from external sources, refreshed on a schedule |
-| FR5  | Extract required skills from each job description                        |
-| FR6  | Rank jobs by match score against the user's skills                       |
-| FR7  | For each job show: matched skills, missing skills, match %, apply link   |
-| FR8  | "Remote only" toggle (default ON)                                        |
-| FR9  | Filters: min match %, skill, company                                     |
-| FR10 | Aggregated "Top missing skills" across all results (what to learn next)  |
+| ID   | Requirement                                                                                   |
+| ---- | --------------------------------------------------------------------------------------------- |
+| FR1  | Upload resume (PDF, DOCX; max 5 MB) or paste text                                             |
+| FR2  | Extract name, headline/title, and skills from the resume                                      |
+| FR3  | Let user edit/add/remove extracted skills before searching                                    |
+| FR4  | Fetch + store jobs across available work modes from external sources, refreshed on a schedule |
+| FR5  | Extract required skills from each job description                                             |
+| FR6  | Rank jobs by match score against the user's skills                                            |
+| FR7  | For each job show: matched skills, missing skills, match %, apply link                        |
+| FR8  | Optional "Remote only" toggle (default OFF; show all work modes)                              |
+| FR9  | Filters: min match %, skill, company                                                          |
+| FR10 | Aggregated "Top missing skills" across all results (what to learn next)                       |
 
 ### 1.3b Non-functional requirements [CONSTRAINT]
 
@@ -51,12 +51,12 @@ Jobify is a **Smart Job Search Engine**. User uploads a resume → Jobify extrac
 
 ### 1.4 Out of scope (MVP)
 
-Thank-you page (upload goes straight to results), cookie banner (cookieless analytics only), auto-apply, cover letter generation, employer-side features, payments, non-remote jobs, mobile native apps.
+Thank-you page (upload goes straight to results), cookie banner (cookieless analytics only), auto-apply, cover letter generation, employer-side features, payments, mobile native apps.
 
 ### 1.5 Success metrics [CONSTRAINT]
 
 - Skill extraction recall ≥ 85% on a 20-resume test set
-- ≥ 90% of displayed jobs are genuinely remote
+- Work mode labels match source evidence; unspecified work modes are not guessed
 - Time from upload to first results < 15s
 
 ---
@@ -155,7 +155,7 @@ resumes      id, created_at, expires_at, name, headline, raw_text_enc, file_hash
 skills       id, slug (unique), label, category, aliases text[]
 resume_skills resume_id, skill_id, source ('extracted'|'user_added')
 jobs         id, source, source_id, title, company, company_logo_url, location_text,
-             is_remote bool, salary_text, description, apply_url, posted_at,
+             is_remote bool, workplace_type ('remote'|'hybrid'|'onsite'|'unknown'), salary_text, description, apply_url, posted_at,
              content_hash, fetched_at, active bool
              UNIQUE(source, source_id)
 job_skills   job_id, skill_id, importance ('required'|'nice_to_have')
@@ -173,7 +173,7 @@ interface JobSource {
 }
 ```
 
-MVP adapters: **Remotive**, **Arbeitnow** (filter remote). Verify each API's current terms, rate limits, and attribution requirements before shipping; add attribution links in the UI footer where required. Adding a new source must require only a new file in `sources/`.
+MVP adapters: **Remotive**, **Arbeitnow**. Include non-remote listings; classify hybrid/on-site only from explicit source details and otherwise use unknown. Verify each API's current terms, rate limits, and attribution requirements before shipping; add attribution links in the UI footer where required. Adding a new source must require only a new file in `sources/`.
 
 ### 3.6 Skill extraction (LLM) [DEFAULT]
 
@@ -212,7 +212,7 @@ missing = (required ∪ nice) \ user      # required listed first
 - `POST /api/resume` — multipart file or `{text}` → `{ resumeId, name, headline, skills[] }`
 - `PATCH /api/resume/:id` — `{ skills: string[] }` (user edits)
 - `DELETE /api/resume/:id` — hard delete resume + skills + file
-- `POST /api/match` — `{ resumeId, remoteOnly=true, minScore=0, limit=20, cursor? }` → `{ jobs: [{job, score, matched[], missing[]}], topMissingSkills[], nextCursor }`
+- `POST /api/match` — `{ resumeId, remoteOnly=false, minScore=0, limit=20, cursor? }` → `{ jobs: [{job, score, matched[], missing[]}], topMissingSkills[], nextCursor }`
 - `GET /api/cron/ingest` — requires `Authorization: Bearer $CRON_SECRET`
 
 ### 3.9 Security & privacy [CONSTRAINT]
@@ -270,11 +270,11 @@ Full-width bento grid inside a 3px black outer frame, page background `--paper`.
 
 1. **Top nav bar** — left: lime block logo `</> JOBIFY`; center: links `HOW IT WORKS · JOBS · SKILL GAPS · FAQ`; right: purple block button `UPLOAD RESUME →`.
 2. **Hero (2 columns)**
-   - Left (grid-paper bg): purple tag `HEY, I'M JOBIFY 👋`; giant Archivo Black heading **"FIND REMOTE JOBS THAT FIT YOUR RESUME"**; mono subtext "It reads your resume, finds remote jobs that match your skills, and shows what you're missing."; buttons: lime `UPLOAD RESUME ↑` + white `TRY SAMPLE RESUME ↓`.
+   - Left (grid-paper bg): purple tag `HEY, I'M JOBIFY 👋`; giant Archivo Black heading **"FIND JOBS THAT FIT YOUR RESUME"**; mono subtext "It reads your resume, finds jobs that match your skills, and shows what you're missing."; buttons: lime `UPLOAD RESUME ↑` + white `TRY SAMPLE RESUME ↓`.
    - Right (pink panel): stacked-frame upload dropzone (white card, lime offset frame behind it, dashed inner border, "DROP PDF / DOCX HERE"), with a purple code-style card overlapping its corner showing a live preview, e.g. `> skills: ['Python','SQL','PyTorch','RAG']`.
 3. **Skills strip** — purple label block `YOUR SKILLS →` on the left; right: horizontal row of extracted skills as icon + mono label, each in a bordered cell. Chips are editable (× remove, + add) on the review step.
 4. **Results area (2 columns)**
-   - Left (white, large): header `MATCHING REMOTE JOBS` + count, `REMOTE ONLY` toggle, min-score filter, prev/next square pink arrow buttons. Below, **job cards**:
+   - Left (white, large): header `MATCHING JOBS` + count, optional `REMOTE ONLY` toggle, min-score filter, prev/next square pink arrow buttons. Below, **job cards**:
      - Pink image-style header strip showing match % huge (like the "24°C" panel): e.g. **92%** in Archivo Black.
      - Title (Archivo Black), company (mono), **matched chips** (lime fill), **missing chips** (white, dashed border, pink `+` icon), buttons `VIEW DETAILS →` and lime `APPLY ↗`.
      - Top-ranked job card uses purple background with white text.
@@ -365,35 +365,35 @@ On screens < md, a fixed bottom bar (lime, 3px top border, hard shadow upward) w
 
 **SEO / metadata**
 
-- [ ] Unique `<title>` and meta description per page via Next.js `generateMetadata` (home, results, privacy, terms)
-- [ ] Open Graph + Twitter card image (1200x630, neo-brutalist style, generated with `opengraph-image.tsx` or static asset), plus `og:title`, `og:description`, `og:url`
-- [ ] Full favicon set: `favicon.ico`, `icon.png`, `apple-icon.png` (180x180), web manifest with 192/512 icons
-- [ ] `app/robots.ts` (allow all, disallow `/api/` and `/results` if it contains user data) pointing to the sitemap
-- [ ] `app/sitemap.ts` listing public pages only (never resume or result URLs)
-- [ ] Set `metadataBase` from `NEXT_PUBLIC_SITE_URL`; add canonical URLs
+- [x] Unique `<title>` and meta description for the public home, privacy, and terms pages. Search results are a section on the home page, so they share its document metadata.
+- [x] Open Graph + Twitter card image (1200x630, neo-brutalist style), plus `og:title`, `og:description`, `og:url`
+- [x] Full favicon set: `favicon.ico`, `icon.png`, `apple-icon.png` (180x180), web manifest with 192/512 icons
+- [x] `app/robots.ts` (allow all, disallow `/api/` and `/results` if it contains user data) pointing to the sitemap
+- [x] `app/sitemap.ts` listing public pages only (never resume or result URLs)
+- [x] Set `metadataBase` from `NEXT_PUBLIC_SITE_URL`; add canonical URLs
 
 **Pages & UX**
 
-- [ ] Custom `not-found.tsx` (404) and `error.tsx` per Phase 4.2b
-- [ ] `/privacy` and `/terms` pages with real content, linked from footer
-- [ ] Real contact email via `NEXT_PUBLIC_CONTACT_EMAIL` (build must fail or warn loudly if unset in production; no placeholder text)
-- [ ] CTA visible above the fold on desktop and mobile (verify at 375x667 and 1440x900)
-- [ ] Sticky mobile CTA per Phase 4.2c
-- [ ] Alt text on every `<img>`/`next/image` (decorative images use `alt=""`); add an eslint rule (`jsx-a11y/alt-text`) to enforce
-- [ ] Loading states (skeletons) on upload, extraction, and results; error states on every form and API failure
-- [ ] Resume-deleted confirmation screen
-- [ ] Mobile breakpoints verified at 375, 768, 1024, 1440
+- [x] Custom `not-found.tsx` (404) and `error.tsx` per Phase 4.2b
+- [x] `/privacy` and `/terms` pages with product-data disclosures, linked from footer; jurisdiction-specific disclosures still need review.
+- [x] Real contact email via `NEXT_PUBLIC_CONTACT_EMAIL` (build warns if unset in production; no placeholder text)
+- [x] CTA visible above the fold on desktop and mobile (verified at 375x667 and 1440x900)
+- [x] Sticky mobile CTA per Phase 4.2c
+- [x] Alt text on every `<img>`/`next/image` (decorative images use `alt=""`); `jsx-a11y/alt-text` lint rule enabled
+- [x] Loading states (skeletons) on upload, extraction, and results; error states on every form and API failure
+- [x] Resume-deleted confirmation screen
+- [x] Mobile breakpoints verified at 375, 768, 1024, 1440
 
 **Analytics**
 
-- [ ] Install **Plausible** (or equivalent cookieless analytics) via `NEXT_PUBLIC_ANALYTICS_DOMAIN`; track events: `resume_uploaded`, `skills_confirmed`, `results_viewed`, `apply_clicked`, `resume_deleted`. Never send resume content or skills as event properties.
-- [ ] Because analytics are cookieless, no cookie banner is needed. **If any non-essential cookie or tracker is added later, add a consent banner first.**
+- [ ] Configure the optional cookieless analytics domain; the five fixed events are implemented and never include resume content or skills. Analytics stays inactive until an owner-configured domain is present.
+- [x] No cookie banner is needed while no non-essential tracker is enabled. **If any non-essential cookie or tracker is added later, add a consent banner first.**
 
 **Verification**
 
-- [ ] Lighthouse (mobile) on home + results: Performance, Accessibility, Best Practices, SEO all ≥ 90
-- [ ] Playwright test asserts: 404 renders for unknown route, each page has a unique title + meta description, `/robots.txt` and `/sitemap.xml` return 200, favicon + OG image URLs return 200
-- [ ] Manually test share preview in an OG debugger after deploy
+- [ ] Lighthouse (mobile) on home + results: Performance, Accessibility, Best Practices, SEO all ≥ 90; preview access and a production-like public URL are still needed.
+- [x] Playwright asserts 404 rendering, unique public page metadata, static endpoints/assets, viewport layout, and a mocked resume-to-match flow. All seven assertions passed in installed Chrome; the Windows runner needed interruption during server cleanup. CI must confirm clean completion.
+- [ ] Manually test share preview in an OG debugger after a publicly accessible deployment is available.
 
 ### M6 Deploy
 
@@ -411,7 +411,7 @@ On screens < md, a fixed bottom bar (lime, 3px top border, hard shadow upward) w
 | Unit             | score.ts, normalize.ts, PII stripper, source normalizers, parsers                                       |
 | Integration      | resume→skills pipeline with mocked LLM; ingest with fixtures; `/api/match` against seeded DB            |
 | LLM eval         | `tests/eval/` — 20 sample resumes with labeled skills; report precision/recall; fail CI if recall < 80% |
-| E2E (Playwright) | upload sample resume → edit skills → see results → toggle remote → delete resume                        |
+| E2E (Playwright) | upload sample resume → edit skills → see results → toggle remote-only filter → delete resume            |
 | Non-functional   | Lighthouse ≥ 90 perf/a11y on results page; 5 MB upload test; malformed/empty/scanned PDF cases          |
 
 **Acceptance test (must pass):** Upload the sample "Mila Novak" resume (Python, SQL, PyTorch, RAG) → see ≥ 3 remote jobs, each showing correct matched + missing chips, ML Engineer ranked top, and a populated "skills to learn next" panel.

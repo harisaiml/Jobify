@@ -37,7 +37,7 @@ test("unknown route returns a 404 document", async ({ request }) => {
 
 test("public pages have distinct titles and descriptions", async ({ page }) => {
   const pages = [
-    { path: "/", title: /Find Remote Work That Fits Your Skills/ },
+    { path: "/", title: /Find Work That Fits Your Skills/ },
     { path: "/privacy", title: /Privacy/ },
     { path: "/terms", title: /Terms/ },
   ];
@@ -170,6 +170,7 @@ test("sample resume review and matching work without external processing", async
               company: "Sample Labs",
               location: "Remote",
               isRemote: true,
+              workplaceType: "remote",
               salary: null,
               applyUrl: "https://jobs.example/apply",
               sourceUrl:
@@ -189,13 +190,11 @@ test("sample resume review and matching work without external processing", async
   );
 
   await page.goto("/");
-  await page
-    .locator("#resume-file")
-    .setInputFiles({
-      name: "mila-resume.pdf",
-      mimeType: "application/pdf",
-      buffer: Buffer.from("%PDF-sample"),
-    });
+  await page.locator("#resume-file").setInputFiles({
+    name: "mila-resume.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.from("%PDF-sample"),
+  });
   await page.getByRole("button", { name: /extract my skills/i }).click();
   await expect(page.getByRole("heading", { name: "Mila Novak" })).toBeVisible();
   await page.getByRole("button", { name: /find matching jobs/i }).click();

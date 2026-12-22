@@ -24,6 +24,17 @@ export function normalizeArbeitnowJob(input: unknown): NormalizedJob | null {
   const parsed = jobSchema.safeParse(input);
   if (!parsed.success) return null;
   const job = parsed.data;
+  const workplaceDetails = [job.location, ...job.tags, ...job.job_types]
+    .filter((value): value is string => Boolean(value))
+    .join(" ")
+    .toLowerCase();
+  const workplaceType = job.remote
+    ? "remote"
+    : /\bhybrid\b/.test(workplaceDetails)
+      ? "hybrid"
+      : /\b(on[- ]?site|in[- ]person|office[- ]based)\b/.test(workplaceDetails)
+        ? "onsite"
+        : "unknown";
   return {
     source: "arbeitnow",
     sourceId: job.slug,
@@ -31,6 +42,7 @@ export function normalizeArbeitnowJob(input: unknown): NormalizedJob | null {
     company: job.company_name,
     location: job.location?.trim() || "Unspecified",
     isRemote: job.remote,
+    workplaceType,
     salary: null,
     description: stripHtml(job.description),
     applyUrl: job.url,

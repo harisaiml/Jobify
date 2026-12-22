@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "Jobify: find remote work that fits your skills";
+export const alt = "Jobify: find work that fits your skills";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -59,7 +59,7 @@ export default function OpenGraphImage() {
               fontWeight: 700,
             }}
           >
-            REMOTE WORK, FITTED
+            WORK THAT FITS
           </div>
         </div>
         <div

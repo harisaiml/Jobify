@@ -28,6 +28,7 @@ export function normalizeRemotiveJob(input: unknown): NormalizedJob | null {
     company: job.company_name,
     location: job.candidate_required_location?.trim() || "Remote",
     isRemote: true,
+    workplaceType: "remote",
     salary: job.salary?.trim() || null,
     description: stripHtml(job.description),
     applyUrl: job.url,

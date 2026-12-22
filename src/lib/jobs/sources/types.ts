@@ -7,6 +7,7 @@ export const normalizedJobSchema = z.object({
   company: z.string().min(1),
   location: z.string(),
   isRemote: z.boolean(),
+  workplaceType: z.enum(["remote", "hybrid", "onsite", "unknown"]),
   salary: z.string().nullable(),
   description: z.string(),
   applyUrl: z.string().url(),
