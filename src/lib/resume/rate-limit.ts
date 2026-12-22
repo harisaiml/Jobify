@@ -50,10 +50,17 @@ async function takeLimitedRequest(
       ...decideRateLimit(bucket.requestCount, bucket.windowStartedAt, now),
     };
   } catch (error) {
-    const message = error instanceof Error ? error.message : "";
+    const cause =
+      typeof error === "object" && error !== null && "cause" in error
+        ? error.cause
+        : undefined;
+    const diagnostic = cause instanceof Error ? cause : error;
+    const message = diagnostic instanceof Error ? diagnostic.message : "";
     const code =
-      typeof error === "object" && error !== null && "code" in error
-        ? String(error.code)
+      typeof diagnostic === "object" &&
+      diagnostic !== null &&
+      "code" in diagnostic
+        ? String(diagnostic.code)
         : undefined;
     const reason = /getaddrinfo|ENOTFOUND|ECONNREFUSED|ETIMEDOUT|timeout/i.test(
       message,
@@ -73,6 +80,7 @@ async function takeLimitedRequest(
       .slice(0, 240);
     console.error("[resume] rate limit database check failed", {
       name: error instanceof Error ? error.name : "UnknownError",
+      causeName: diagnostic instanceof Error ? diagnostic.name : undefined,
       code,
       reason,
       detail: safeDetail || undefined,
