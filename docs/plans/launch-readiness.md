@@ -37,7 +37,7 @@ Implemented: route metadata/canonicals, robots and sitemap, generated share imag
 
 Still blocked or unverified:
 
-- Vercel production aliases are `jobify-haris-builds18.vercel.app` and `jobify-ruby-eight.vercel.app`; production `NEXT_PUBLIC_SITE_URL` points at the former and the contact inbox is configured. The ready preview build from `2065271` loaded branch-specific canonical-origin and contact values successfully. No analytics domain is configured, so action counts remain disabled until one is provided.
+- Vercel production aliases are `jobify-haris-builds18.vercel.app` and `jobify-ruby-eight.vercel.app`; production `NEXT_PUBLIC_SITE_URL` points at the former and the contact inbox is configured. A ready feature-branch preview loaded branch-specific canonical-origin and contact values successfully. No analytics domain is configured, so action counts remain disabled until one is provided.
 - The owner identified the public operator as Harris.A, based in Pakistan; this identity is now stated on the privacy and terms pages. The remaining jurisdiction-specific disclosures still need review; do not invent them.
 - All seven e2e assertions passed using installed Chrome, including metadata, custom 404, static assets, viewport checks at 375/768/1024/1440, and mocked resume-to-match. The stock Playwright Chromium executable is absent. On Windows, the runner did not exit during server cleanup after reporting the passing cases, so it was interrupted; CI should confirm clean runner completion.
 - Lint, typecheck, unit tests (8), and production build pass. The local build warns about its localhost site URL; the production Vercel environment has the public HTTPS origin. Analytics remains disabled until configured.
