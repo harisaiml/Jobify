@@ -8,7 +8,7 @@ Deploy the verified Jobify app with its database connection, daily protected ref
 
 - The source is pushed to `harisaiml/Jobify`; latest changes are on `codex/m6-preview-ready` and are not yet merged to `main`.
 - Vercel project `jobify` is linked to that repository under the Hobby team.
-- Production is on `main` at commit `6322f02`. The latest feature preview is ready at `jobify-ni86o4a4g-haris-builds18.vercel.app` from commit `9f48ced` (`target: null`); it has no deployment alias and is SSO-protected. Branch-specific preview values for the public canonical origin and contact inbox were added after this build started, so the next build must confirm they are loaded.
+- Production is on `main` at commit `6322f02`. The latest feature preview is ready at `jobify-lkof2h0c8-haris-builds18.vercel.app` from commit `2065271` (`target: null`) and is SSO-protected. The build used the branch-specific canonical-origin and contact values. It has no database, extraction, encryption, or cron secrets.
 - Local lint, typecheck, unit tests, and production build pass. All seven browser assertions passed against installed Chrome; the Windows test runner hung during server cleanup.
 - M5.5 still needs the public operator name and remaining legal disclosures. The production domain is not chosen. Lighthouse and public social-share checks remain unverified because the preview is protected by Vercel Authentication.
 - Vercel production secrets were not inspected. Preview has its public canonical origin and contact inbox, but no database, extraction, encryption, or cron secrets. Resume extraction, persistence, and scheduled refresh therefore still need safe preview-environment validation.
