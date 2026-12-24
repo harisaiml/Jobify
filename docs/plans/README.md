@@ -1,5 +1,9 @@
 Plans for large features go here before building.
 
+## v1.1 roadmap
+
+- [Saved searches](saved-searches.md): opt-in searches on the current device. Email alerts, more sources and the unknown skill review queue remain planned.
+
 ## Active milestones
 
 - M2, the jobs pipeline: listings are stored and refreshed; scheduled skill enrichment is processing the backlog.

@@ -1,8 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { z } from "zod";
 import { trackEvent } from "@/lib/analytics";
+import { SaveSearch } from "@/components/SavedSearches";
+import type { SavedSearch as SavedSearchData } from "@/lib/saved-searches";
 
 const matchResponseSchema = z.object({
   jobs: z.array(
@@ -34,7 +36,7 @@ const matchResponseSchema = z.object({
 
 type MatchResponse = z.infer<typeof matchResponseSchema>;
 
-type Props = { skills: string[]; demo?: boolean };
+type Props = { skills: string[]; demo?: boolean; restored?: SavedSearchData };
 
 const demoResults: MatchResponse = {
   jobs: [
@@ -102,16 +104,21 @@ const demoResults: MatchResponse = {
   nextCursor: null,
 };
 
-export default function JobResults({ skills, demo = false }: Props) {
-  const [remoteOnly, setRemoteOnly] = useState(false);
-  const [minScore, setMinScore] = useState(0);
+export default function JobResults({ skills, demo = false, restored }: Props) {
+  const [remoteOnly, setRemoteOnly] = useState(restored?.remoteOnly ?? false);
+  const [minScore, setMinScore] = useState(restored?.minScore ?? 0);
+  const [appliedFilters, setAppliedFilters] = useState<{
+    remoteOnly: boolean;
+    minScore: number;
+  } | null>(null);
+  const autoSearchStarted = useRef(false);
   const [results, setResults] = useState<MatchResponse | null>(
     demo ? demoResults : null,
   );
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  async function findJobs(cursor?: string) {
+  const findJobs = useCallback(async (cursor?: string) => {
     if (demo) return;
     setLoading(true);
     setError("");
@@ -148,6 +155,7 @@ export default function JobResults({ skills, demo = false }: Props) {
           ? { ...parsed.data, jobs: [...current.jobs, ...parsed.data.jobs] }
           : parsed.data,
       );
+      if (!cursor) setAppliedFilters({ remoteOnly, minScore });
       if (!cursor) trackEvent("results_viewed");
     } catch (caught) {
       setError(
@@ -158,7 +166,14 @@ export default function JobResults({ skills, demo = false }: Props) {
     } finally {
       setLoading(false);
     }
-  }
+  }, [demo, minScore, remoteOnly, skills]);
+
+  useEffect(() => {
+    if (restored && !autoSearchStarted.current) {
+      autoSearchStarted.current = true;
+      void findJobs();
+    }
+  }, [restored, findJobs]);
 
   return (
     <section
@@ -238,6 +253,9 @@ export default function JobResults({ skills, demo = false }: Props) {
           <p className="score-note">
             Required skills carry more weight than preferred skills.
           </p>
+          {!demo && appliedFilters && (
+            <SaveSearch skills={skills} {...appliedFilters} />
+          )}
         </aside>
 
         <div className="results-main">

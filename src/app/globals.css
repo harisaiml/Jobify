@@ -1293,3 +1293,72 @@ h1 {
     transition-duration: 0.01ms !important;
   }
 }
+
+.saved-searches,
+.restored-search-heading {
+  padding: clamp(18px, 3vw, 32px);
+  border-top: 3px solid var(--ink);
+  background: var(--paper);
+}
+
+.saved-searches h2 {
+  margin: 0;
+  font-family: var(--font-display), sans-serif;
+  text-transform: uppercase;
+}
+
+.saved-searches > p,
+.save-search-form p,
+.restored-search-heading p {
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.saved-searches ul {
+  display: grid;
+  gap: 12px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.saved-searches li,
+.restored-search-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.saved-searches li {
+  padding: 16px;
+  border: 3px solid var(--ink);
+  background: var(--white);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+.saved-searches li p {
+  margin: 4px 0 0;
+  font-size: 11px;
+}
+
+.saved-search-actions,
+.save-search-form {
+  display: grid;
+  gap: 10px;
+}
+
+.saved-search-actions {
+  grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+}
+
+.save-search-form {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 3px solid var(--ink);
+}
+
+.save-search-form p {
+  margin: 0;
+}

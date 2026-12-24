@@ -1,11 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { FormEvent, KeyboardEvent } from "react";
 import { z } from "zod";
 import JobResults from "@/components/JobResults";
 import ResumeTips from "@/components/ResumeTips";
 import SiteFooter from "@/components/SiteFooter";
+import { SavedSearches } from "@/components/SavedSearches";
+import type { SavedSearch } from "@/lib/saved-searches";
 import { trackEvent } from "@/lib/analytics";
 
 const resumeProfileSchema = z.object({
@@ -36,8 +38,16 @@ export default function ResumeUploadFlow() {
   const [showMatches, setShowMatches] = useState(false);
   const [deleted, setDeleted] = useState(false);
   const [demoMode, setDemoMode] = useState(false);
+  const [restoredSearch, setRestoredSearch] = useState<SavedSearch | null>(null);
+
+  useEffect(() => {
+    if (restoredSearch) {
+      document.getElementById("job-results")?.scrollIntoView({ block: "start" });
+    }
+  }, [restoredSearch]);
 
   function trySample() {
+    setRestoredSearch(null);
     setProfile({
       name: "Mila Novak",
       headline: "Machine learning engineer",
@@ -100,6 +110,7 @@ export default function ResumeUploadFlow() {
       if (!parsedResult.success)
         throw new Error("We couldn’t process this resume. Try again.");
       setProfile(parsedResult.data.profile);
+      setRestoredSearch(null);
       setResumeId(parsedResult.data.resumeId);
       setDemoMode(false);
       setSaved(true);
@@ -487,6 +498,30 @@ export default function ResumeUploadFlow() {
         </section>
       </section>
 
+      {!profile && (
+        <SavedSearches
+          onOpen={(search) => setRestoredSearch({ ...search })}
+        />
+      )}
+      {!profile && restoredSearch && (
+        <>
+          <div className="restored-search-heading">
+            <p>Opened search: <strong>{restoredSearch.name}</strong></p>
+            <button
+              className="hard-button button-white"
+              type="button"
+              onClick={() => setRestoredSearch(null)}
+            >
+              CLOSE SEARCH
+            </button>
+          </div>
+          <JobResults
+            key={restoredSearch.id}
+            skills={restoredSearch.skills}
+            restored={restoredSearch}
+          />
+        </>
+      )}
       {showMatches && profile && (
         <JobResults
           key={profile.skills.map((skill) => skill.name).join("|")}
