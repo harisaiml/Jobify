@@ -31,28 +31,26 @@ Job searching can feel like guessing which parts of your experience count. Jobif
 - Node.js 20.12 or newer
 - pnpm
 - A Postgres database
-- The private configuration values listed in `.env.example`
+- The private configuration values listed in .env.example
 
 ### Setup
 
 1. Clone the repository and enter its folder.
-2. Copy `.env.example` to `.env.local` and fill in the values for your local database, encryption key, scheduled task secret, and extraction service. Keep `.env.local` private.
-3. Install packages with `pnpm install`.
-4. Apply database migrations with `pnpm db:migrate`.
-5. Load synthetic matching jobs with `pnpm db:seed -- --apply` when you want to exercise the acceptance flow. The seed command requires the explicit `--apply` flag and upserts only its three demo listings.
-6. Start Jobify with `pnpm dev` and open <http://localhost:3000>.
+2. Copy .env.example to .env.local and fill in the values for your local database, encryption key, scheduled task secret, and extraction service. Keep .env.local private.
+3. Install packages with pnpm install.
+4. Apply database migrations with pnpm db:migrate.
+5. Load synthetic matching jobs with pnpm db:seed -- --apply when you want to exercise the acceptance flow. The seed command requires the explicit --apply flag and upserts only its three demo listings.
+6. Start Jobify with pnpm dev and open <http://localhost:3000>.
 
 Useful commands:
 
-```bash
-pnpm dev         # start the local app
-pnpm lint        # check code style
-pnpm typecheck   # check TypeScript
-pnpm test        # run unit tests
-pnpm db:seed -- --apply # add synthetic acceptance-test jobs
-pnpm test:e2e    # run browser checks
-pnpm build       # create a production build
-```
+    pnpm dev         # start the local app
+    pnpm lint        # check code style
+    pnpm typecheck   # check TypeScript
+    pnpm test        # run unit tests
+    pnpm db:seed -- --apply # add synthetic acceptance-test jobs
+    pnpm test:e2e    # run browser checks
+    pnpm build       # create a production build
 
 ## How it works
 
@@ -60,17 +58,17 @@ The app checks and parses a resume, removes direct contact details before analys
 
 The code is organized so the main flow is easy to follow:
 
-- `src/app/` contains pages and request handlers.
-- `src/components/` contains the upload and results experience.
-- `src/lib/resume/` handles parsing, privacy filtering, extraction, encryption, and deletion.
-- `src/lib/skills/` normalizes skill names.
-- `src/lib/jobs/` validates and imports job listings across available work modes.
-- `src/lib/match/` compares chosen skills with job requirements.
-- `tests/` contains unit and browser checks.
+- src/app/ contains pages and request handlers.
+- src/components/ contains the upload and results experience.
+- src/lib/resume/ handles parsing, privacy filtering, extraction, encryption, and deletion.
+- src/lib/skills/ normalizes skill names.
+- src/lib/jobs/ validates and imports job listings across available work modes.
+- src/lib/match/ compares chosen skills with job requirements.
+- tests/ contains unit and browser checks.
 
 ## Project status
 
-The project is being built in milestones. Resume upload, skill review, privacy controls, multi-mode job ingestion, and matching are implemented; launch and deployment configuration still need environment-specific setup. See [`docs/plans/`](docs/plans/) for the milestone notes and [`docs/DECISIONS.md`](docs/DECISIONS.md) for decisions made while building.
+The production site is deployed from main. Resume upload, skill review, privacy controls, multi-mode job ingestion, and matching are implemented. The Mila acceptance flow is covered with synthetic data and mocked processing; production job inventory and scheduled refresh still need operational verification. See docs/plans/ for milestone notes and docs/DECISIONS.md for decisions made while building.
 
 ## Privacy
 
@@ -78,4 +76,4 @@ Resume text can contain personal information. Jobify is designed to remove email
 
 ## Contributing
 
-Issues and focused pull requests are welcome. Please include or update tests when changing behavior, and run `pnpm lint`, `pnpm typecheck`, and `pnpm test` before submitting.
+Issues and focused pull requests are welcome. Please include or update tests when changing behavior, and run pnpm lint, pnpm typecheck, and pnpm test before submitting.
