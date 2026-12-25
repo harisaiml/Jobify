@@ -35,4 +35,6 @@ Format: `YYYY-MM-DD — question/deviation — choice — why`
 
 2026-12-25 — application tracking should work without accounts — save listing details and a manually selected status on the current device — keep expired listings visible in the tracker and let people remove them when finished.
 
+2026-12-25 — hosted imports showed per-listing skill writes were slow — store supplied skills in bounded batches in the same transaction as the listings and repair unchanged listings missing skills on the next refresh — keep refreshes within the function duration and recover interrupted imports.
+
 2026-12-25 — broaden job coverage across industries — add [Jobicy](https://jobicy.com/jobs-rss-feed) and [YubHub](https://yubhub.co/api/) alongside existing feeds, credit each source, and retain application links — Jobicy provides remote listings and YubHub provides structured skills across eight categories under its published data license. YubHub employer advert text is excluded. Partial feeds expire unseen listings after 14 days. Imports use bounded batches and existing scheduled refreshes.

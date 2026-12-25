@@ -14,6 +14,7 @@ import {
 import { db } from "@/lib/db/client";
 import { jobSkills, jobs, skills } from "@/lib/db/schema";
 import { extractJobSkills } from "@/lib/jobs/extract-skills";
+import { providedSkillLinks } from "@/lib/jobs/provided-skill-links";
 import { jobSources } from "@/lib/jobs/sources";
 import {
   normalizedJobSchema,
@@ -25,6 +26,8 @@ import { normalizeSkillName, skillSlug } from "@/lib/skills/normalize";
 const UPSERT_BATCH_SIZE = 150;
 const MAX_SKILL_EXTRACTIONS_PER_RUN = 15;
 const EXTRACTION_CONCURRENCY = 3;
+const SKILL_BATCH_SIZE = 500;
+type JobTransaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
 function contentHash(job: NormalizedJob): string {
   return createHash("sha256")
@@ -68,7 +71,12 @@ async function persistSourceJobs(
 
   const sourceIds = jobsForSource.map((job) => job.sourceId);
   const knownJobs = await db
-    .select({ sourceId: jobs.sourceId, contentHash: jobs.contentHash })
+    .select({
+      id: jobs.id,
+      sourceId: jobs.sourceId,
+      contentHash: jobs.contentHash,
+      skillsExtractedAt: jobs.skillsExtractedAt,
+    })
     .from(jobs)
     .where(and(eq(jobs.source, source), inArray(jobs.sourceId, sourceIds)));
   const knownHashById = new Map(
@@ -85,6 +93,19 @@ async function persistSourceJobs(
     id: string;
     skills: NonNullable<NormalizedJob["providedSkills"]>;
   }[] = [];
+  const jobsBySourceId = new Map(
+    jobsForSource.map((job) => [job.sourceId, job]),
+  );
+  for (const row of knownJobs) {
+    const job = jobsBySourceId.get(row.sourceId);
+    if (
+      !row.skillsExtractedAt &&
+      job?.providedSkills?.length &&
+      row.contentHash === contentHash(job)
+    ) {
+      provided.push({ id: row.id, skills: job.providedSkills });
+    }
+  }
 
   await db.transaction(async (tx) => {
     for (
@@ -178,13 +199,69 @@ async function persistSourceJobs(
         .set({ active: false })
         .where(and(eq(jobs.source, source), lt(jobs.lastSeenAt, cutoff)));
     }
+    await storeProvidedSkills(tx, provided);
   });
 
-  for (const item of provided) {
-    await storeExtractedSkills(item.id, item.skills);
-  }
-
   return changedJobs.length;
+}
+
+async function storeProvidedSkills(
+  tx: JobTransaction,
+  provided: {
+    id: string;
+    skills: NonNullable<NormalizedJob["providedSkills"]>;
+  }[],
+): Promise<void> {
+  if (!provided.length) return;
+  const bySlug = new Map<string, { name: string }>();
+  for (const item of provided) {
+    for (const skill of item.skills) {
+      const slug = skillSlug(skill.name);
+      if (slug) bySlug.set(slug, skill);
+    }
+  }
+  const entries = [...bySlug.entries()];
+  const ids = new Map<string, string>();
+  for (let offset = 0; offset < entries.length; offset += SKILL_BATCH_SIZE) {
+    const batch = entries.slice(offset, offset + SKILL_BATCH_SIZE);
+    await tx
+      .insert(skills)
+      .values(
+        batch.map(([slug, skill]) => ({
+          slug,
+          label: normalizeSkillName(skill.name),
+          category: "unknown",
+          aliases: [],
+        })),
+      )
+      .onConflictDoNothing({ target: skills.slug });
+    const rows = await tx
+      .select({ id: skills.id, slug: skills.slug })
+      .from(skills)
+      .where(
+        inArray(
+          skills.slug,
+          batch.map(([slug]) => slug),
+        ),
+      );
+    for (const row of rows) ids.set(row.slug, row.id);
+  }
+  const links = providedSkillLinks(provided, ids);
+  for (let offset = 0; offset < links.length; offset += SKILL_BATCH_SIZE) {
+    await tx
+      .insert(jobSkills)
+      .values(links.slice(offset, offset + SKILL_BATCH_SIZE))
+      .onConflictDoNothing();
+  }
+  await tx
+    .update(jobs)
+    .set({ skillsExtractedAt: new Date() })
+    .where(
+      inArray(
+        jobs.id,
+        provided.map((item) => item.id),
+      ),
+    );
 }
 
 async function storeExtractedSkills(
