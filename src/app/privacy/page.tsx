@@ -20,7 +20,7 @@ export default function PrivacyPage() {
     <PolicyShell>
       <p className="policy-kicker">YOUR DATA, CLEARLY EXPLAINED</p>
       <h1>Privacy</h1>
-      <p className="policy-updated">Last updated: December 19, 2026</p>
+      <p className="policy-updated">Last updated: December 25, 2026</p>
       <p>Jobify is operated by Harris.A, based in Pakistan.</p>
       <p>
         Jobify turns resume details into a skill list and, when you choose,
@@ -55,6 +55,12 @@ export default function PrivacyPage() {
       </p>
 
       <h2>Job search and analytics</h2>
+      <p>
+        If you save a search or bookmark a role, your browser stores the saved
+        skills and filters or the listing details and application status on this
+        device. You can remove saved searches and roles in Jobify. Other people
+        using the same browser may be able to see them.
+      </p>
       <p>
         When you search, Jobify sends only the skills you reviewed to its server
         to compare them with job listings. If cookieless site analytics are

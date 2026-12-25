@@ -32,3 +32,5 @@ Format: `YYYY-MM-DD — question/deviation — choice — why`
 2026-12-22 — user expanded job-search scope to include on-site and hybrid roles — include all work modes by default, retain remote-only as an optional filter, and label hybrid/on-site only when source details identify them (otherwise show unknown) — avoid hiding requested listings or inferring unsupported workplace details.
 
 2026-12-24 — saved searches should work without accounts — store up to ten explicitly saved search names, skills and filters in this browser and fetch fresh listings when reopened — keep resume files and full text out of browser storage; shared devices can access saved search details.
+
+2026-12-25 — application tracking should work without accounts — save listing details and a manually selected status on the current device — keep expired listings visible in the tracker and let people remove them when finished.

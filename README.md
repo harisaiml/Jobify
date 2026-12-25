@@ -23,6 +23,7 @@ Job searching can feel like guessing which parts of your experience count. Jobif
 - Explore remote, hybrid, and on-site roles against the skills you chose; use the remote-only filter if that is what you want.
 - See matched and missing skills for each role, plus common skills to learn next.
 - Save a search on this device and reopen it later with its reviewed skills and filters.
+- Bookmark roles and track application progress on this device.
 - Keep resume content encrypted while stored, remove contact details before automated analysis, and delete saved data on request.
 
 ## Run it locally

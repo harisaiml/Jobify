@@ -7,6 +7,7 @@ import JobResults from "@/components/JobResults";
 import ResumeTips from "@/components/ResumeTips";
 import SiteFooter from "@/components/SiteFooter";
 import { SavedSearches } from "@/components/SavedSearches";
+import { JobTracker } from "@/components/JobTracker";
 import type { SavedSearch } from "@/lib/saved-searches";
 import { trackEvent } from "@/lib/analytics";
 
@@ -38,11 +39,15 @@ export default function ResumeUploadFlow() {
   const [showMatches, setShowMatches] = useState(false);
   const [deleted, setDeleted] = useState(false);
   const [demoMode, setDemoMode] = useState(false);
-  const [restoredSearch, setRestoredSearch] = useState<SavedSearch | null>(null);
+  const [restoredSearch, setRestoredSearch] = useState<SavedSearch | null>(
+    null,
+  );
 
   useEffect(() => {
     if (restoredSearch) {
-      document.getElementById("job-results")?.scrollIntoView({ block: "start" });
+      document
+        .getElementById("job-results")
+        ?.scrollIntoView({ block: "start" });
     }
   }, [restoredSearch]);
 
@@ -275,6 +280,9 @@ export default function ResumeUploadFlow() {
         <a className="brand" href="#home" aria-label="Jobify home">
           &lt;/&gt; JOBIFY
         </a>
+        <a className="tracker-jump" href="#job-tracker">
+          APPLICATION TRACKER ↓
+        </a>
         <span className="status">SKILL BASED JOB MATCHING</span>
       </header>
 
@@ -499,14 +507,14 @@ export default function ResumeUploadFlow() {
       </section>
 
       {!profile && (
-        <SavedSearches
-          onOpen={(search) => setRestoredSearch({ ...search })}
-        />
+        <SavedSearches onOpen={(search) => setRestoredSearch({ ...search })} />
       )}
       {!profile && restoredSearch && (
         <>
           <div className="restored-search-heading">
-            <p>Opened search: <strong>{restoredSearch.name}</strong></p>
+            <p>
+              Opened search: <strong>{restoredSearch.name}</strong>
+            </p>
             <button
               className="hard-button button-white"
               type="button"
@@ -530,6 +538,7 @@ export default function ResumeUploadFlow() {
         />
       )}
 
+      <JobTracker />
       <SiteFooter />
       {profile && showMatches ? (
         <div className="sticky-mobile-cta-group">
