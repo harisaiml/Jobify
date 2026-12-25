@@ -34,3 +34,5 @@ Format: `YYYY-MM-DD — question/deviation — choice — why`
 2026-12-24 — saved searches should work without accounts — store up to ten explicitly saved search names, skills and filters in this browser and fetch fresh listings when reopened — keep resume files and full text out of browser storage; shared devices can access saved search details.
 
 2026-12-25 — application tracking should work without accounts — save listing details and a manually selected status on the current device — keep expired listings visible in the tracker and let people remove them when finished.
+
+2026-12-25 — broaden job coverage across industries — add [Jobicy](https://jobicy.com/jobs-rss-feed) and [YubHub](https://yubhub.co/api/) alongside existing feeds, credit each source, and retain application links — Jobicy provides remote listings and YubHub provides structured skills across eight categories under its published data license. YubHub employer advert text is excluded. Partial feeds expire unseen listings after 14 days. Imports use bounded batches and existing scheduled refreshes.

@@ -36,6 +36,13 @@
       "when": 1797945979554,
       "tag": "0004_unknown_mordo",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798193660227,
+      "tag": "0005_rich_gargoyle",
+      "breakpoints": true
     }
   ]
 }

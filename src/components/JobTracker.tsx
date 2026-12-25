@@ -106,6 +106,26 @@ export function JobTracker() {
               <div>
                 <p className="job-company">{job.company}</p>
                 <h3>{job.title}</h3>
+                {job.source === "yubhub" && (
+                  <a
+                    className="job-source-link"
+                    href="https://yubhub.co"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Data by YubHub
+                  </a>
+                )}
+                {job.source === "jobicy" && (
+                  <a
+                    className="job-source-link"
+                    href={job.applyUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Listing via Jobicy
+                  </a>
+                )}
               </div>
               <div className="tracker-actions">
                 <label>

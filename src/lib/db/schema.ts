@@ -1,4 +1,5 @@
 import { relations } from "drizzle-orm";
+import { jobSourceNames } from "@/lib/jobs/source-names";
 import {
   boolean,
   index,
@@ -30,7 +31,7 @@ export const resumeSkillSource = pgEnum("resume_skill_source", [
   "extracted",
   "user_added",
 ]);
-export const jobSource = pgEnum("job_source", ["remotive", "arbeitnow"]);
+export const jobSource = pgEnum("job_source", jobSourceNames);
 export const workplaceType = pgEnum("workplace_type", [
   "remote",
   "hybrid",

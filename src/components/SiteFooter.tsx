@@ -40,6 +40,14 @@ export default function SiteFooter() {
         ·{" "}
         <a href="https://www.arbeitnow.com" target="_blank" rel="noreferrer">
           Arbeitnow
+        </a>{" "}
+        ·{" "}
+        <a href="https://jobicy.com" target="_blank" rel="noreferrer">
+          Jobicy
+        </a>{" "}
+        ·{" "}
+        <a href="https://yubhub.co" target="_blank" rel="noreferrer">
+          Data by YubHub
         </a>
       </div>
     </footer>

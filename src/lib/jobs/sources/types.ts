@@ -1,7 +1,8 @@
 import { z } from "zod";
+import { jobSourceSchema } from "@/lib/jobs/source-names";
 
 export const normalizedJobSchema = z.object({
-  source: z.enum(["remotive", "arbeitnow"]),
+  source: jobSourceSchema,
   sourceId: z.string().min(1),
   title: z.string().min(1),
   company: z.string().min(1),
@@ -14,6 +15,14 @@ export const normalizedJobSchema = z.object({
   sourceUrl: z.string().url(),
   postedAt: z.date().nullable(),
   tags: z.array(z.string()),
+  providedSkills: z
+    .array(
+      z.object({
+        name: z.string().trim().min(1).max(120),
+        importance: z.enum(["required", "nice_to_have"]),
+      }),
+    )
+    .optional(),
 });
 
 export type NormalizedJob = z.infer<typeof normalizedJobSchema>;
