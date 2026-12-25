@@ -6,13 +6,14 @@ import { trackEvent } from "@/lib/analytics";
 import { SaveSearch } from "@/components/SavedSearches";
 import { BookmarkJob } from "@/components/JobTracker";
 import type { SavedSearch as SavedSearchData } from "@/lib/saved-searches";
+import { jobSourceLabels, jobSourceSchema } from "@/lib/jobs/source-names";
 
 const matchResponseSchema = z.object({
   jobs: z.array(
     z.object({
       job: z.object({
         id: z.string().uuid(),
-        source: z.enum(["remotive", "arbeitnow"]),
+        source: jobSourceSchema,
         title: z.string(),
         company: z.string(),
         location: z.string(),
@@ -400,7 +401,9 @@ export default function JobResults({ skills, demo = false, restored }: Props) {
                             target="_blank"
                             rel="noreferrer"
                           >
-                            Listing via {sourceLabel(result.job.source)}
+                            {result.job.source === "yubhub"
+                              ? "Data by YubHub"
+                              : `Listing via ${jobSourceLabels[result.job.source]}`}
                           </a>
                           <a
                             className="hard-button button-white apply-button"
@@ -465,10 +468,6 @@ export default function JobResults({ skills, demo = false, restored }: Props) {
       </div>
     </section>
   );
-}
-
-function sourceLabel(source: "remotive" | "arbeitnow"): string {
-  return source === "remotive" ? "Remotive" : "Arbeitnow";
 }
 
 function workplaceLabel(type: "remote" | "hybrid" | "onsite" | "unknown") {

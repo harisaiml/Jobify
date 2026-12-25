@@ -291,7 +291,7 @@ export default function ResumeUploadFlow() {
           <p className="tag">A BETTER FIRST STEP</p>
           <h1 id="hero-title">Find work that fits your skills.</h1>
           <p className="intro">
-            Share a resume and Jobify will pick out your technical skills.
+            Share a resume and Jobify will pick out your professional skills.
             Review your list, then compare it with remote, hybrid, and on-site
             roles.
           </p>
@@ -335,7 +335,7 @@ export default function ResumeUploadFlow() {
                 </ul>
               ) : (
                 <p className="empty-skills">
-                  No technical skills were found. Add one below or try another
+                  No specific skills were found. Add one below or try another
                   resume.
                 </p>
               )}

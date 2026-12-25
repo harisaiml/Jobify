@@ -8,6 +8,8 @@ Plans for large features go here before building.
 
 ## Active milestones
 
+- [Expanded job sources](expanded-job-sources.md): Jobicy and YubHub add coverage across industries.
+
 - M2, the jobs pipeline: listings are stored and refreshed; scheduled skill enrichment is processing the backlog.
 - M3, matching: the scoring function and ranking route are implemented. `matching.md` describes the scoring rules.
 - M4, results experience: implemented in `src/components/JobResults.tsx`; `results-ui.md` records the flow and design choice.

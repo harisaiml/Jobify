@@ -9,6 +9,7 @@ import {
   skills,
 } from "@/lib/db/schema";
 import { scoreJobMatch, type JobSkillRequirement } from "@/lib/match/score";
+import type { JobSourceName } from "@/lib/jobs/source-names";
 import { requestClientKey } from "@/lib/resume/request";
 import { takeMatchRequest } from "@/lib/resume/rate-limit";
 import { normalizeSkillName, skillSlug } from "@/lib/skills/normalize";
@@ -31,7 +32,7 @@ const matchRequestSchema = z
 
 type JobRow = {
   id: string;
-  source: "remotive" | "arbeitnow";
+  source: JobSourceName;
   title: string;
   company: string;
   location: string;

@@ -1,0 +1,51 @@
+{
+  "identifier": {
+    "@type": "PropertyValue",
+    "name": "YubHub",
+    "value": "job_1d55f1e1-b50"
+  },
+  "title": "SIBG Packaging Graphic Designer",
+  "hiringOrganization": {
+    "name": "3M"
+  },
+  "url": "https://3m.wd1.myworkdayjobs.com/en-US/Search/job/US-Minnesota-Maplewood/SIBG-Packaging-Graphic-Designer_R01174959",
+  "x-apply-url": "https://3m.wd1.myworkdayjobs.com/en-US/Search/job/US-Minnesota-Maplewood/SIBG-Packaging-Graphic-Designer_R01174959",
+  "x-work-arrangement": "onsite",
+  "x-salary-range": "$74,644 - $91,231",
+  "x-skills-required": [
+    "Artwork production",
+    "Consumer packaging",
+    "Pre-press printing",
+    "Packaging design",
+    "Print production"
+  ],
+  "x-skills-preferred": [
+    "Adobe Creative Suite",
+    "Illustrator",
+    "Photoshop",
+    "InDesign",
+    "Microsoft Office",
+    "AI technologies",
+    "Typography",
+    "Color theory",
+    "CMYK",
+    "Pantone matching",
+    "Offset printing",
+    "Flexo",
+    "Digital printing",
+    "Gravure"
+  ],
+  "jobLocationType": null,
+  "jobLocation": {
+    "@type": "Place",
+    "address": {
+      "@type": "PostalAddress",
+      "addressLocality": "Maplewood",
+      "addressRegion": "MN",
+      "addressCountry": "US"
+    }
+  },
+  "datePosted": "2026-12-09T00:00:00Z",
+  "validThrough": "2027-02-23T01:30:54.019Z",
+  "occupationalCategory": "Design"
+}

@@ -21,6 +21,7 @@ Job searching can feel like guessing which parts of your experience count. Jobif
 - Upload a PDF or DOCX resume, or paste resume text.
 - Review, add, or remove the skills Jobify finds.
 - Explore remote, hybrid, and on-site roles against the skills you chose; use the remote-only filter if that is what you want.
+- Discover listings across more industries through Remotive, Arbeitnow, Jobicy, and YubHub.
 - See matched and missing skills for each role, plus common skills to learn next.
 - Save a search on this device and reopen it later with its reviewed skills and filters.
 - Bookmark roles and track application progress on this device.

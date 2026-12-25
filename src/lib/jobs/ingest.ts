@@ -7,6 +7,7 @@ import {
   eq,
   inArray,
   isNull,
+  lt,
   notInArray,
   sql,
 } from "drizzle-orm";
@@ -35,6 +36,9 @@ function contentHash(job: NormalizedJob): string {
         job.workplaceType,
         job.description,
         job.tags.join("\n"),
+        ...(job.providedSkills
+          ? [JSON.stringify(job.providedSkills), job.applyUrl, job.salary ?? ""]
+          : []),
       ].join("\n\n"),
       "utf8",
     )
@@ -77,6 +81,10 @@ async function persistSourceJobs(
     .filter((job) => knownHashById.get(job.sourceId) === contentHash(job))
     .map((job) => job.sourceId);
   const seenAt = new Date();
+  const provided: {
+    id: string;
+    skills: NonNullable<NormalizedJob["providedSkills"]>;
+  }[] = [];
 
   await db.transaction(async (tx) => {
     for (
@@ -128,7 +136,13 @@ async function persistSourceJobs(
             skillsExtractedAt: null,
           },
         })
-        .returning({ id: jobs.id });
+        .returning({ id: jobs.id, sourceId: jobs.sourceId });
+
+      const bySourceId = new Map(batch.map((job) => [job.sourceId, job]));
+      for (const row of upserted) {
+        const skills = bySourceId.get(row.sourceId)?.providedSkills;
+        if (skills?.length) provided.push({ id: row.id, skills });
+      }
 
       if (upserted.length > 0) {
         await tx.delete(jobSkills).where(
@@ -157,8 +171,18 @@ async function persistSourceJobs(
         .where(
           and(eq(jobs.source, source), notInArray(jobs.sourceId, sourceIds)),
         );
+    } else if (source === "jobicy" || source === "yubhub") {
+      const cutoff = new Date(seenAt.getTime() - 14 * 24 * 60 * 60 * 1000);
+      await tx
+        .update(jobs)
+        .set({ active: false })
+        .where(and(eq(jobs.source, source), lt(jobs.lastSeenAt, cutoff)));
     }
   });
+
+  for (const item of provided) {
+    await storeExtractedSkills(item.id, item.skills);
+  }
 
   return changedJobs.length;
 }

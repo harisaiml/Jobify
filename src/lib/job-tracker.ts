@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { jobSourceSchema } from "@/lib/jobs/source-names";
 
 export const applicationStatuses = [
   "Saved",
@@ -17,6 +18,7 @@ const listingSchema = z.object({
   title: z.string().trim().min(1).max(300),
   company: z.string().trim().min(1).max(300),
   applyUrl: webUrl,
+  source: jobSourceSchema.optional(),
 });
 
 const trackedJobSchema = listingSchema.extend({
