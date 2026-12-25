@@ -1494,6 +1494,7 @@ h1 {
 
 .workspace-panel {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: 12px;
   padding: 20px;
@@ -1501,6 +1502,12 @@ h1 {
   background: var(--white);
   box-shadow: 4px 4px 0 var(--ink);
   min-width: 0;
+}
+
+.workspace-panel input,
+.workspace-panel select {
+  min-width: 0;
+  max-width: 100%;
 }
 
 .workspace-panel h3 {
