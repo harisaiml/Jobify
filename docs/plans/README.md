@@ -1,5 +1,7 @@
 Plans for large features go here before building.
 
+- Job bookmarks and application tracking are available on the current device. See [job-tracker.md](job-tracker.md).
+
 ## v1.1 roadmap
 
 - [Saved searches](saved-searches.md): opt-in searches on the current device. Email alerts, more sources and the unknown skill review queue remain planned.

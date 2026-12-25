@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { z } from "zod";
 import { trackEvent } from "@/lib/analytics";
 import { SaveSearch } from "@/components/SavedSearches";
+import { BookmarkJob } from "@/components/JobTracker";
 import type { SavedSearch as SavedSearchData } from "@/lib/saved-searches";
 
 const matchResponseSchema = z.object({
@@ -118,55 +119,58 @@ export default function JobResults({ skills, demo = false, restored }: Props) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  const findJobs = useCallback(async (cursor?: string) => {
-    if (demo) return;
-    setLoading(true);
-    setError("");
-    try {
-      const response = await fetch("/api/match", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          skills,
-          remoteOnly,
-          minScore,
-          limit: 20,
-          ...(cursor ? { cursor } : {}),
-        }),
-      });
-      const payload: unknown = await response.json();
-      if (!response.ok) {
-        const message =
-          typeof payload === "object" &&
-          payload !== null &&
-          "error" in payload &&
-          typeof payload.error === "string"
-            ? payload.error
-            : "We couldn’t find matching jobs. Try again.";
-        throw new Error(message);
-      }
-      const parsed = matchResponseSchema.safeParse(payload);
-      if (!parsed.success)
-        throw new Error(
-          "The job list came back in an unexpected format. Try again.",
+  const findJobs = useCallback(
+    async (cursor?: string) => {
+      if (demo) return;
+      setLoading(true);
+      setError("");
+      try {
+        const response = await fetch("/api/match", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            skills,
+            remoteOnly,
+            minScore,
+            limit: 20,
+            ...(cursor ? { cursor } : {}),
+          }),
+        });
+        const payload: unknown = await response.json();
+        if (!response.ok) {
+          const message =
+            typeof payload === "object" &&
+            payload !== null &&
+            "error" in payload &&
+            typeof payload.error === "string"
+              ? payload.error
+              : "We couldn’t find matching jobs. Try again.";
+          throw new Error(message);
+        }
+        const parsed = matchResponseSchema.safeParse(payload);
+        if (!parsed.success)
+          throw new Error(
+            "The job list came back in an unexpected format. Try again.",
+          );
+        setResults((current) =>
+          cursor && current
+            ? { ...parsed.data, jobs: [...current.jobs, ...parsed.data.jobs] }
+            : parsed.data,
         );
-      setResults((current) =>
-        cursor && current
-          ? { ...parsed.data, jobs: [...current.jobs, ...parsed.data.jobs] }
-          : parsed.data,
-      );
-      if (!cursor) setAppliedFilters({ remoteOnly, minScore });
-      if (!cursor) trackEvent("results_viewed");
-    } catch (caught) {
-      setError(
-        caught instanceof Error
-          ? caught.message
-          : "We couldn’t find matching jobs. Try again.",
-      );
-    } finally {
-      setLoading(false);
-    }
-  }, [demo, minScore, remoteOnly, skills]);
+        if (!cursor) setAppliedFilters({ remoteOnly, minScore });
+        if (!cursor) trackEvent("results_viewed");
+      } catch (caught) {
+        setError(
+          caught instanceof Error
+            ? caught.message
+            : "We couldn’t find matching jobs. Try again.",
+        );
+      } finally {
+        setLoading(false);
+      }
+    },
+    [demo, minScore, remoteOnly, skills],
+  );
 
   useEffect(() => {
     if (restored && !autoSearchStarted.current) {
@@ -190,6 +194,11 @@ export default function JobResults({ skills, demo = false, restored }: Props) {
             Compare your strengths with each role and spot the skills to build
             next.
           </p>
+          {!demo && (
+            <a className="tracker-jump" href="#job-tracker">
+              VIEW APPLICATION TRACKER ↓
+            </a>
+          )}
         </div>
         <div className="results-count" aria-live="polite">
           <strong>{results?.total ?? "—"}</strong>
@@ -402,6 +411,7 @@ export default function JobResults({ skills, demo = false, restored }: Props) {
                           >
                             VIEW ROLE ↗
                           </a>
+                          {!demo && <BookmarkJob listing={result.job} />}
                         </div>
                       </article>
                     ))}
