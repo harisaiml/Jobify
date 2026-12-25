@@ -25,6 +25,7 @@ Job searching can feel like guessing which parts of your experience count. Jobif
 - See matched and missing skills for each role, plus common skills to learn next.
 - Save a search on this device and reopen it later with its reviewed skills and filters.
 - Bookmark roles and track application progress on this device.
+- Customize your display name, profile image and color palette in this browser. Manage resumes during the current page session from Profile & Settings.
 - Keep resume content encrypted while stored, remove contact details before automated analysis, and delete saved data on request.
 
 ## Run it locally

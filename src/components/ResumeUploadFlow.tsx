@@ -8,6 +8,10 @@ import ResumeTips from "@/components/ResumeTips";
 import SiteFooter from "@/components/SiteFooter";
 import { SavedSearches } from "@/components/SavedSearches";
 import { JobTracker } from "@/components/JobTracker";
+import WorkspaceSettings, {
+  useWorkspacePreferences,
+} from "@/components/WorkspaceSettings";
+import Image from "next/image";
 import type { SavedSearch } from "@/lib/saved-searches";
 import { trackEvent } from "@/lib/analytics";
 
@@ -26,6 +30,11 @@ type ResumeProfile = z.infer<typeof resumeProfileSchema>;
 type InputMode = "file" | "text";
 
 export default function ResumeUploadFlow() {
+  const preferences = useWorkspacePreferences();
+  const [sessionResumes, setSessionResumes] = useState<
+    { id: string; profile: ResumeProfile }[]
+  >([]);
+  const [workspaceNotice, setWorkspaceNotice] = useState("");
   const [mode, setMode] = useState<InputMode>("file");
   const [file, setFile] = useState<File | null>(null);
   const [resumeText, setResumeText] = useState("");
@@ -117,6 +126,10 @@ export default function ResumeUploadFlow() {
       setProfile(parsedResult.data.profile);
       setRestoredSearch(null);
       setResumeId(parsedResult.data.resumeId);
+      setSessionResumes((current) => [
+        { id: parsedResult.data.resumeId, profile: parsedResult.data.profile },
+        ...current.filter((item) => item.id !== parsedResult.data.resumeId),
+      ]);
       setDemoMode(false);
       setSaved(true);
       setShowMatches(false);
@@ -190,6 +203,13 @@ export default function ResumeUploadFlow() {
         "The saved skill list came back in an unexpected format.",
       );
     setProfile(parsedResult.data.profile);
+    setSessionResumes((current) =>
+      current.map((item) =>
+        item.id === resumeId
+          ? { ...item, profile: parsedResult.data.profile }
+          : item,
+      ),
+    );
     setSaved(true);
     return parsedResult.data.profile;
   }
@@ -255,6 +275,10 @@ export default function ResumeUploadFlow() {
         throw new Error(message);
       }
       setProfile(null);
+      setSessionResumes((current) =>
+        current.filter((item) => item.id !== resumeId),
+      );
+      setWorkspaceNotice("Resume deleted.");
       setResumeId(null);
       setShowMatches(false);
       setNewSkill("");
@@ -264,6 +288,7 @@ export default function ResumeUploadFlow() {
       setDeleted(true);
       trackEvent("resume_deleted");
     } catch (caught) {
+      setWorkspaceNotice("Couldn’t delete this resume. Try again.");
       setError(
         caught instanceof Error
           ? caught.message
@@ -274,8 +299,57 @@ export default function ResumeUploadFlow() {
     }
   }
 
+  function startAnotherResume() {
+    if (!saved && !window.confirm("Discard unsaved skill edits?")) return;
+    setProfile(null);
+    setResumeId(null);
+    setFile(null);
+    setResumeText("");
+    setShowMatches(false);
+    setDemoMode(false);
+    setSaved(true);
+    setDeleted(false);
+    setError("");
+    setWorkspaceNotice("");
+    document
+      .getElementById("resume-upload")
+      ?.scrollIntoView({ block: "start" });
+  }
+
+  function openSessionResume(id: string) {
+    const item = sessionResumes.find((resume) => resume.id === id);
+    if (!item || (!saved && !window.confirm("Discard unsaved skill edits?")))
+      return;
+    setProfile(item.profile);
+    setResumeId(id);
+    setSaved(true);
+    setDemoMode(false);
+    setShowMatches(false);
+    setDeleted(false);
+    setError("");
+    document
+      .getElementById("resume-upload")
+      ?.scrollIntoView({ block: "start" });
+  }
+
+  async function removeSessionResume(id: string) {
+    if (!window.confirm("Permanently delete this resume?")) return;
+    if (id === resumeId) {
+      await deleteResume();
+      return;
+    }
+    try {
+      const response = await fetch(`/api/resume/${id}`, { method: "DELETE" });
+      if (!response.ok) throw new Error("Delete failed");
+      setSessionResumes((current) => current.filter((item) => item.id !== id));
+      setWorkspaceNotice("Resume deleted.");
+    } catch {
+      setWorkspaceNotice("Couldn’t delete that resume. Try again.");
+    }
+  }
+
   return (
-    <main className="shell">
+    <main className="shell" data-workspace-theme={preferences.theme}>
       <header className="topbar">
         <a className="brand" href="#home" aria-label="Jobify home">
           &lt;/&gt; JOBIFY
@@ -283,7 +357,18 @@ export default function ResumeUploadFlow() {
         <a className="tracker-jump" href="#job-tracker">
           APPLICATION TRACKER ↓
         </a>
-        <span className="status">SKILL BASED JOB MATCHING</span>
+        <a className="tracker-jump workspace-jump" href="#workspace">
+          {preferences.image && (
+            <Image
+              src={preferences.image}
+              alt=""
+              width={32}
+              height={32}
+              unoptimized
+            />
+          )}
+          {preferences.name || "PROFILE & SETTINGS"} ↓
+        </a>
       </header>
 
       <section className="resume-hero" id="home" aria-labelledby="hero-title">
@@ -539,6 +624,20 @@ export default function ResumeUploadFlow() {
       )}
 
       <JobTracker />
+      <WorkspaceSettings
+        resumes={sessionResumes.map((item) => ({
+          id: item.id,
+          name: item.profile.name || "Untitled resume",
+        }))}
+        onAddResume={startAnotherResume}
+        onOpenResume={openSessionResume}
+        onRemoveResume={removeSessionResume}
+      />
+      {workspaceNotice && (
+        <p className="workspace-notice" role="status">
+          {workspaceNotice}
+        </p>
+      )}
       <SiteFooter />
       {profile && showMatches ? (
         <div className="sticky-mobile-cta-group">

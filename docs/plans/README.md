@@ -8,6 +8,8 @@ Plans for large features go here before building.
 
 ## Active milestones
 
+- [Workspace settings](workspace-settings.md): browser-local appearance, session resume management and access to the application tracker.
+
 - [Expanded job sources](expanded-job-sources.md): Jobicy and YubHub add coverage across industries.
 
 - M2, the jobs pipeline: listings are stored and refreshed; scheduled skill enrichment is processing the backlog.
